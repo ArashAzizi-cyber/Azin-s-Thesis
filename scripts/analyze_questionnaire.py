@@ -1,32 +1,35 @@
 """
 Descriptive statistics for the personality/behavior questionnaire data set.
 
-Each row is a respondent (owner + dog), each column is an attribute:
-NEO-60 personality items, C-BARQ (CB1-CB7) dog behavior items, and
-owner/dog demographics. The export also contains PII (respondent name)
-and duplicate free-text (Farsi) columns that mirror the coded numeric
-columns -- those are excluded from the numeric analysis and used only
-to decode the demographic codes into readable labels.
+Each row is a respondent (owner + dog), each column an attribute: NEO-60
+personality items, C-BARQ (CB1-CB7) dog behavior items, and owner/dog
+demographics. Individual NEO/CB items are not meaningful on their own --
+they must first be combined into composite scores:
+
+- Big Five personality domains: item i belongs to a domain by (i mod 5).
+  Each domain sums its 12 items, giving a score in [12, 60] per respondent.
+    i mod 5 == 1 (NEO1, NEO6, ...)  -> Neuroticism
+    i mod 5 == 2 (NEO2, NEO7, ...)  -> Extraversion
+    i mod 5 == 3 (NEO3, NEO8, ...)  -> Openness
+    i mod 5 == 4 (NEO4, NEO9, ...)  -> Agreeableness
+    i mod 5 == 0 (NEO5, NEO10, ...) -> Conscientiousness
+
+- C-BARQ traits: each trait averages a fixed, published subset of CB
+  items (see CBARQ_TRAITS below).
+
+The export also contains PII (respondent name) and duplicate free-text
+(Farsi) columns that mirror the coded numeric columns -- those are
+excluded from analysis and used only to decode demographic codes into
+readable labels.
 
 Usage:
     python scripts/analyze_questionnaire.py path/to/data.xlsx [--output report.xlsx]
 """
 
 import argparse
-import re
 import sys
 
 import pandas as pd
-
-# Columns that are identifiers/metadata/PII, not analysis attributes.
-ID_COLUMNS = [
-    "name",
-    "شناسه پاسخ دهنده",
-    "پاسخنامه",
-    "تاریخ شروع",
-    "تاریخ اتمام",
-    "امتیاز",
-]
 
 # Coded demographic column -> matching Farsi free-text column, used to
 # build a code -> label lookup for readable frequency tables.
@@ -43,8 +46,30 @@ DEMOGRAPHIC_LABEL_SOURCE = {
     "D.chronicpain": "آیا سگ شما سابقه درد و بیماری \xa0مزمن\xa0در گذشته داشته است؟",
 }
 
-NEO_ITEM_RE = re.compile(r"^NEO\d+$")
-CB_ITEM_RE = re.compile(r"^CB(\d+)-\d+$")
+BIG_FIVE_BY_MOD = {
+    1: "Neuroticism",
+    2: "Extraversion",
+    3: "Openness",
+    4: "Agreeableness",
+    0: "Conscientiousness",
+}
+
+CBARQ_TRAITS = {
+    "Excitability": ["CB1-1", "CB1-2"],
+    "Stranger-directed aggression": ["CB2-1", "CB2-4", "CB2-7"],
+    "Owner-directed aggression": ["CB2-2", "CB2-3", "CB2-5"],
+    "Dog-directed aggression": ["CB2-6", "CB2-8"],
+    "Familiar dog aggression": ["CB2-9", "CB2-10"],
+    "Stranger-directed fear": ["CB3-1", "CB3-3"],
+    "Nonsocial fear": ["CB3-2", "CB3-4", "CB3-6"],
+    "Dog-directed fear": ["CB3-5", "CB3-7"],
+    "Touch sensitivity": ["CB3-8", "CB3-9"],
+    "Separation-related behavior": ["CB4-1", "CB4-2", "CB4-3"],
+    "Attachment and attention-seeking": ["CB5-1", "CB5-2"],
+    "Training difficulty": ["CB6-1", "CB6-2", "CB6-3"],
+    "Chasing": ["CB7-1", "CB7-2"],
+    "Energy level": ["CB7-10", "CB7-11"],
+}
 
 
 def load_data(path: str) -> pd.DataFrame:
@@ -53,26 +78,43 @@ def load_data(path: str) -> pd.DataFrame:
     return pd.read_excel(path)
 
 
-def get_numeric_item_columns(df: pd.DataFrame) -> list:
-    """NEO items, CB items, and coded demographics -- the analyzable attributes."""
-    cols = []
-    for c in df.columns:
-        if NEO_ITEM_RE.match(str(c)) or CB_ITEM_RE.match(str(c)):
-            cols.append(c)
-        elif c in DEMOGRAPHIC_LABEL_SOURCE:
-            cols.append(c)
-    return cols
+def big_five_scores(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-respondent Big Five domain scores: sum of the 12 NEO items
+    assigned to each domain by (item number mod 5). NaN if any of the
+    12 items is missing for that respondent."""
+    groups = {name: [] for name in BIG_FIVE_BY_MOD.values()}
+    for i in range(1, 61):
+        col = f"NEO{i}"
+        if col in df.columns:
+            groups[BIG_FIVE_BY_MOD[i % 5]].append(col)
+
+    scores = {}
+    for domain, cols in groups.items():
+        numeric = df[cols].apply(pd.to_numeric, errors="coerce")
+        scores[domain] = numeric.sum(axis=1, skipna=False)
+    return pd.DataFrame(scores, index=df.index)
 
 
-def numeric_item_stats(df: pd.DataFrame, columns: list) -> pd.DataFrame:
-    n = len(df)
+def cbarq_scores(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-respondent C-BARQ trait scores: mean of each trait's items.
+    NaN if any assigned item is missing for that respondent."""
+    scores = {}
+    for trait, cols in CBARQ_TRAITS.items():
+        present = [c for c in cols if c in df.columns]
+        numeric = df[present].apply(pd.to_numeric, errors="coerce")
+        scores[trait] = numeric.mean(axis=1, skipna=False)
+    return pd.DataFrame(scores, index=df.index)
+
+
+def composite_stats(scores: pd.DataFrame) -> pd.DataFrame:
+    n = len(scores)
     rows = []
-    for c in columns:
-        s = pd.to_numeric(df[c], errors="coerce")
+    for col in scores.columns:
+        s = scores[col]
         missing = s.isna().sum()
         rows.append(
             {
-                "attribute": c,
+                "trait": col,
                 "n": n - missing,
                 "missing": missing,
                 "missing_pct": round(100 * missing / n, 1) if n else 0,
@@ -87,42 +129,7 @@ def numeric_item_stats(df: pd.DataFrame, columns: list) -> pd.DataFrame:
                 "kurtosis": s.kurt(),
             }
         )
-    return pd.DataFrame(rows).set_index("attribute")
-
-
-def domain_block_stats(df: pd.DataFrame) -> pd.DataFrame:
-    """Per-respondent mean of each item block (NEO, CB1..CB7), then
-    descriptive stats of those block means across the sample.
-
-    Note: this is a simple mean of raw items, not the official
-    reverse-keyed NEO-FFI / C-BARQ subscale scoring formula. Plug in
-    the real scoring key here if/when you have it.
-    """
-    blocks = {}
-    for c in df.columns:
-        if NEO_ITEM_RE.match(str(c)):
-            blocks.setdefault("NEO (all 60 items)", []).append(c)
-        else:
-            m = CB_ITEM_RE.match(str(c))
-            if m:
-                blocks.setdefault(f"CB{m.group(1)}", []).append(c)
-
-    rows = []
-    for block_name, cols in blocks.items():
-        block_mean = df[cols].apply(pd.to_numeric, errors="coerce").mean(axis=1)
-        rows.append(
-            {
-                "block": block_name,
-                "n_items": len(cols),
-                "n_respondents": block_mean.notna().sum(),
-                "mean": block_mean.mean(),
-                "std": block_mean.std(),
-                "min": block_mean.min(),
-                "median": block_mean.median(),
-                "max": block_mean.max(),
-            }
-        )
-    return pd.DataFrame(rows).set_index("block")
+    return pd.DataFrame(rows).set_index("trait")
 
 
 def demographic_frequencies(df: pd.DataFrame) -> pd.DataFrame:
@@ -165,21 +172,22 @@ def main():
     df = load_data(args.input)
     print(f"Loaded {len(df)} respondents, {len(df.columns)} columns from {args.input}")
 
-    item_cols = get_numeric_item_columns(df)
-    print(f"Analyzing {len(item_cols)} numeric attributes (NEO items, CB items, coded demographics)")
-
-    item_stats = numeric_item_stats(df, item_cols)
-    block_stats = domain_block_stats(df)
+    big5 = big_five_scores(df)
+    cbarq = cbarq_scores(df)
+    composites = pd.concat([big5, cbarq], axis=1)
+    trait_stats = composite_stats(composites)
     demo_freq = demographic_frequencies(df)
 
     with pd.ExcelWriter(args.output) as writer:
-        item_stats.to_excel(writer, sheet_name="Numeric_Item_Stats")
-        block_stats.to_excel(writer, sheet_name="Domain_Block_Stats")
+        composites.to_excel(writer, sheet_name="Per_Respondent_Scores")
+        trait_stats.to_excel(writer, sheet_name="Trait_Stats")
         demo_freq.to_excel(writer, sheet_name="Demographics_Freq", index=False)
 
     print(f"Report written to {args.output}")
-    print("\n=== Domain block summary ===")
-    print(block_stats.round(2).to_string())
+    print("\n=== Big Five domain stats ===")
+    print(trait_stats.loc[big5.columns].round(2).to_string())
+    print("\n=== C-BARQ trait stats ===")
+    print(trait_stats.loc[cbarq.columns].round(2).to_string())
 
 
 if __name__ == "__main__":
