@@ -1,102 +1,55 @@
-# Statement bank for the per-respondent personality/behavior email.
+# Statement bank for the per-respondent Big Five personality email.
 #
-# For every trait below, fill in the `low`, `mid`, and `high` text.
-# Leave a band blank ("") to skip that paragraph entirely for
-# respondents who fall in it.
+# For every domain below, fill in the text for each of the five bands.
+# Leave a band blank ("") to skip that paragraph for respondents in it.
 #
-# You can use {name} inside any statement (including greeting/closing)
-# and it will be replaced with the owner's name.
+# You can use {name} inside any statement (including greeting, closing,
+# and subject) and it will be replaced with the owner's name.
 #
-# Band cutoffs (fixed, not sample-based -- see scripts/compose_emails.py):
-#   Big Five domains (sum of 12 items, range 12-60):
-#     low:  12.00 - 28.00
-#     mid:  28.00 - 44.00
-#     high: 44.00 - 60.00
-#   C-BARQ traits (mean of items, range 0-4):
-#     low:  0.00 - 1.33
-#     mid:  1.33 - 2.67
-#     high: 2.67 - 4.00
+# Bands are selected by the respondent's T-score for that domain,
+# rounded to the nearest integer:
+#   very_low:   0 - 34
+#   low:       35 - 44
+#   moderate:  45 - 55
+#   high:      56 - 65
+#   very_high: 66 and above
+#
+# T = 50 + 10 * (raw - mean) / sd, where raw is the sum of the domain's
+# 12 NEO items (range 12-60). Mean and sd come from this sample unless a
+# norms file is passed with --norms.
 
 greeting: "Dear {name},"
 closing: "Thank you for participating in our study."
-subject: "Your Personality & Dog Behavior Report"
+subject: "Your Personality Report"
 
 big_five:
   Neuroticism:
+    very_low: ""
     low: ""
-    mid: ""
+    moderate: ""
     high: ""
+    very_high: ""
   Extraversion:
+    very_low: ""
     low: ""
-    mid: ""
+    moderate: ""
     high: ""
+    very_high: ""
   Openness:
+    very_low: ""
     low: ""
-    mid: ""
+    moderate: ""
     high: ""
+    very_high: ""
   Agreeableness:
+    very_low: ""
     low: ""
-    mid: ""
+    moderate: ""
     high: ""
+    very_high: ""
   Conscientiousness:
+    very_low: ""
     low: ""
-    mid: ""
+    moderate: ""
     high: ""
-
-cbarq:
-  Excitability:
-    low: ""
-    mid: ""
-    high: ""
-  Stranger-directed aggression:
-    low: ""
-    mid: ""
-    high: ""
-  Owner-directed aggression:
-    low: ""
-    mid: ""
-    high: ""
-  Dog-directed aggression:
-    low: ""
-    mid: ""
-    high: ""
-  Familiar dog aggression:
-    low: ""
-    mid: ""
-    high: ""
-  Stranger-directed fear:
-    low: ""
-    mid: ""
-    high: ""
-  Nonsocial fear:
-    low: ""
-    mid: ""
-    high: ""
-  Dog-directed fear:
-    low: ""
-    mid: ""
-    high: ""
-  Touch sensitivity:
-    low: ""
-    mid: ""
-    high: ""
-  Separation-related behavior:
-    low: ""
-    mid: ""
-    high: ""
-  Attachment and attention-seeking:
-    low: ""
-    mid: ""
-    high: ""
-  Training difficulty:
-    low: ""
-    mid: ""
-    high: ""
-  Chasing:
-    low: ""
-    mid: ""
-    high: ""
-  Energy level:
-    low: ""
-    mid: ""
-    high: ""
+    very_high: ""

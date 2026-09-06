@@ -106,6 +106,24 @@ def cbarq_scores(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(scores, index=df.index)
 
 
+def t_scores(raw: pd.DataFrame, norms: dict = None) -> pd.DataFrame:
+    """Convert raw domain scores to T-scores: T = 50 + 10 * (x - mean) / sd.
+
+    By default the mean/sd come from this sample. Pass `norms` as
+    {domain: {"mean": m, "sd": s}} to standardize against published
+    normative values instead.
+    """
+    out = {}
+    for col in raw.columns:
+        s = raw[col]
+        if norms and col in norms:
+            mean, sd = norms[col]["mean"], norms[col]["sd"]
+        else:
+            mean, sd = s.mean(), s.std()
+        out[col] = 50 + 10 * (s - mean) / sd if sd else pd.Series(50.0, index=s.index)
+    return pd.DataFrame(out, index=raw.index)
+
+
 def composite_stats(scores: pd.DataFrame) -> pd.DataFrame:
     n = len(scores)
     rows = []
@@ -173,6 +191,7 @@ def main():
     print(f"Loaded {len(df)} respondents, {len(df.columns)} columns from {args.input}")
 
     big5 = big_five_scores(df)
+    big5_t = t_scores(big5)
     cbarq = cbarq_scores(df)
     composites = pd.concat([big5, cbarq], axis=1)
     trait_stats = composite_stats(composites)
@@ -180,6 +199,7 @@ def main():
 
     with pd.ExcelWriter(args.output) as writer:
         composites.to_excel(writer, sheet_name="Per_Respondent_Scores")
+        big5_t.to_excel(writer, sheet_name="BigFive_T_Scores")
         trait_stats.to_excel(writer, sheet_name="Trait_Stats")
         demo_freq.to_excel(writer, sheet_name="Demographics_Freq", index=False)
 
