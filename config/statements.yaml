@@ -1,0 +1,102 @@
+# Statement bank for the per-respondent personality/behavior email.
+#
+# For every trait below, fill in the `low`, `mid`, and `high` text.
+# Leave a band blank ("") to skip that paragraph entirely for
+# respondents who fall in it.
+#
+# You can use {name} inside any statement (including greeting/closing)
+# and it will be replaced with the owner's name.
+#
+# Band cutoffs (fixed, not sample-based -- see scripts/compose_emails.py):
+#   Big Five domains (sum of 12 items, range 12-60):
+#     low:  12.00 - 28.00
+#     mid:  28.00 - 44.00
+#     high: 44.00 - 60.00
+#   C-BARQ traits (mean of items, range 0-4):
+#     low:  0.00 - 1.33
+#     mid:  1.33 - 2.67
+#     high: 2.67 - 4.00
+
+greeting: "Dear {name},"
+closing: "Thank you for participating in our study."
+subject: "Your Personality & Dog Behavior Report"
+
+big_five:
+  Neuroticism:
+    low: ""
+    mid: ""
+    high: ""
+  Extraversion:
+    low: ""
+    mid: ""
+    high: ""
+  Openness:
+    low: ""
+    mid: ""
+    high: ""
+  Agreeableness:
+    low: ""
+    mid: ""
+    high: ""
+  Conscientiousness:
+    low: ""
+    mid: ""
+    high: ""
+
+cbarq:
+  Excitability:
+    low: ""
+    mid: ""
+    high: ""
+  Stranger-directed aggression:
+    low: ""
+    mid: ""
+    high: ""
+  Owner-directed aggression:
+    low: ""
+    mid: ""
+    high: ""
+  Dog-directed aggression:
+    low: ""
+    mid: ""
+    high: ""
+  Familiar dog aggression:
+    low: ""
+    mid: ""
+    high: ""
+  Stranger-directed fear:
+    low: ""
+    mid: ""
+    high: ""
+  Nonsocial fear:
+    low: ""
+    mid: ""
+    high: ""
+  Dog-directed fear:
+    low: ""
+    mid: ""
+    high: ""
+  Touch sensitivity:
+    low: ""
+    mid: ""
+    high: ""
+  Separation-related behavior:
+    low: ""
+    mid: ""
+    high: ""
+  Attachment and attention-seeking:
+    low: ""
+    mid: ""
+    high: ""
+  Training difficulty:
+    low: ""
+    mid: ""
+    high: ""
+  Chasing:
+    low: ""
+    mid: ""
+    high: ""
+  Energy level:
+    low: ""
+    mid: ""
+    high: ""
