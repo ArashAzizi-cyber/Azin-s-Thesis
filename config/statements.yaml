@@ -22,6 +22,43 @@ greeting: "Dear {name},"
 closing: "Thank you for participating in our study."
 subject: "Your Personality Report"
 
+# ---------------------------------------------------------------------------
+# C-BARQ (dog behavior) statements.
+#
+# Unlike the Big Five, these are NOT banded. A trait's statement is included
+# only when that dog's score is at or above the threshold below; a dog with
+# two traits over threshold gets two paragraphs, a dog with none gets none.
+#
+# Scores run 0-4 (mean of the trait's items). Override the global threshold
+# for a single trait by writing it as a mapping instead of a string:
+#
+#   Excitability:
+#     threshold: 3.0
+#     text: "..."
+#
+# --cbarq-threshold on the command line overrides the global value below.
+# ---------------------------------------------------------------------------
+cbarq_threshold: 2.0
+
+# Optional lead-in paragraph, included only when at least one trait is flagged.
+cbarq_intro: ""
+
+cbarq:
+  Excitability: ""
+  Stranger-directed aggression: ""
+  Owner-directed aggression: ""
+  Dog-directed aggression: ""
+  Familiar dog aggression: ""
+  Stranger-directed fear: ""
+  Nonsocial fear: ""
+  Dog-directed fear: ""
+  Touch sensitivity: ""
+  Separation-related behavior: ""
+  Attachment and attention-seeking: ""
+  Training difficulty: ""
+  Chasing: ""
+  Energy level: ""
+
 big_five:
   Neuroticism:
     very_low: ""

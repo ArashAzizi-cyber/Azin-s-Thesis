@@ -1,40 +1,47 @@
 """
-Compile a personalized Big Five personality email for each respondent (row).
+Compile a personalized personality/behavior email for each respondent (row).
 
-Each respondent's five raw domain scores (sum of 12 NEO items, range
-12-60) are converted to T-scores -- T = 50 + 10 * (raw - mean) / sd,
-standardized against this sample by default, or against published norms
-via --norms. The T-score, rounded to the nearest integer, selects one of
-five bands:
+Big Five section
+    Each respondent's five raw domain scores (sum of 12 NEO items, range
+    12-60) become T-scores -- T = 50 + 10 * (raw - mean) / sd, standardized
+    against this sample by default, or against published norms via --norms.
+    The T-score, rounded to the nearest integer, selects one of five bands:
 
-    0-34   very low
-    35-44  low
-    45-55  moderate
-    56-65  high
-    66+    very high
+        0-34   very low      45-55  moderate      66+  very high
+        35-44  low           56-65  high
 
-The matching statement from config/statements.yaml is then added as a
-paragraph. Statement text is chosen by you -- this script only assembles
-the email. C-BARQ traits are scored in analyze_questionnaire.py but are
-not part of these emails.
+    A radar chart of the five T-scores is embedded above the paragraphs.
+
+C-BARQ section
+    Trait scores (mean of each trait's items, range 0-4) are charted as a
+    horizontal bar plot. Statements are NOT banded here: a trait's paragraph
+    is included only when its score is at or above the threshold, so a dog
+    with two flagged traits gets two paragraphs and one with none gets none.
+
+Statement text is chosen by you in config/statements.yaml -- this script only
+assembles the email. Each respondent gets an .html preview, two .png charts,
+and a ready-to-send .eml with the charts inline.
 
 Usage:
     python scripts/compose_emails.py path/to/data.xlsx \\
-        [--statements config/statements.yaml] \\
-        [--norms config/norms.yaml] \\
-        [--output-dir output/emails] \\
+        [--statements config/statements.yaml] [--norms config/norms.yaml] \\
+        [--cbarq-threshold 2.0] [--output-dir output/emails] \\
         [--summary output/emails_summary.xlsx]
 """
 
 import argparse
+import html
 import re
 import sys
+from email.message import EmailMessage
+from email.utils import make_msgid
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
-from analyze_questionnaire import big_five_scores, load_data, t_scores
+from analyze_questionnaire import big_five_scores, cbarq_scores, load_data, t_scores
+from charts import make_cbarq_bar_chart, make_radar_chart
 
 # Upper bound (inclusive) of each band, applied to the rounded T-score.
 T_SCORE_BANDS = [
@@ -44,6 +51,8 @@ T_SCORE_BANDS = [
     (65, "high"),
     (float("inf"), "very_high"),
 ]
+
+DEFAULT_CBARQ_THRESHOLD = 2.0
 
 
 def get_band(t_score: float):
@@ -57,31 +66,119 @@ def get_band(t_score: float):
     return T_SCORE_BANDS[-1][1]
 
 
+def cbarq_entry(statements: dict, trait: str, default_threshold: float):
+    """A C-BARQ entry is either plain text or {text:, threshold:}."""
+    entry = statements.get("cbarq", {}).get(trait, "")
+    if isinstance(entry, dict):
+        return entry.get("text", ""), float(entry.get("threshold", default_threshold))
+    return entry, default_threshold
+
+
+def flagged_cbarq_traits(cbarq_row: pd.Series, statements: dict, default_threshold: float) -> list:
+    """Traits at or above their threshold, highest score first."""
+    flagged = []
+    for trait, score in cbarq_row.items():
+        if pd.isna(score):
+            continue
+        text, threshold = cbarq_entry(statements, trait, default_threshold)
+        if score >= threshold:
+            flagged.append((trait, score, text))
+    flagged.sort(key=lambda item: item[1], reverse=True)
+    return flagged
+
+
 def sanitize_filename(text: str) -> str:
-    text = str(text).strip()
-    return re.sub(r"[^\w\-]+", "_", text) or "respondent"
+    return re.sub(r"[^\w\-]+", "_", str(text).strip()) or "respondent"
 
 
-def compose_email(name: str, t_row: pd.Series, statements: dict) -> tuple:
-    name = name or "Dog Owner"
-    subject = statements.get("subject", "Your Personality Report").format(name=name)
-
-    paragraphs = [statements.get("greeting", "Dear {name},").format(name=name), ""]
-
+def build_paragraphs(name, t_row, cbarq_row, statements, default_threshold):
+    """Returns (big_five_paragraphs, cbarq_paragraphs)."""
+    big5_paras = []
     for domain, t_score in t_row.items():
         band = get_band(t_score)
         if band is None:
             continue
         text = statements.get("big_five", {}).get(domain, {}).get(band, "")
         if text:
-            paragraphs.append(text.format(name=name))
+            big5_paras.append(text.format(name=name))
 
-    paragraphs.append("")
-    paragraphs.append(
-        statements.get("closing", "Thank you for participating in our study.").format(name=name)
+    cbarq_paras = []
+    flagged = flagged_cbarq_traits(cbarq_row, statements, default_threshold)
+    if flagged:
+        intro = statements.get("cbarq_intro", "")
+        if intro:
+            cbarq_paras.append(intro.format(name=name))
+        for _trait, _score, text in flagged:
+            if text:
+                cbarq_paras.append(text.format(name=name))
+
+    return big5_paras, cbarq_paras
+
+
+def render_text(subject, greeting, big5_paras, cbarq_paras, closing):
+    parts = [greeting, ""]
+    parts += big5_paras
+    parts += cbarq_paras
+    parts += ["", closing]
+    return "\n\n".join(parts)
+
+
+def render_html(greeting, big5_paras, cbarq_paras, closing, radar_src, bar_src):
+    def paras(items):
+        return "\n".join(f'<p style="margin:0 0 14px">{html.escape(p)}</p>' for p in items)
+
+    radar_img = (
+        f'<img src="{radar_src}" alt="Big Five profile radar chart" '
+        f'style="max-width:100%;height:auto;margin:6px 0 18px">'
+        if radar_src
+        else ""
+    )
+    bar_img = (
+        f'<img src="{bar_src}" alt="C-BARQ behavior bar chart" '
+        f'style="max-width:100%;height:auto;margin:6px 0 18px">'
+        if bar_src
+        else ""
     )
 
-    return subject, "\n\n".join(paragraphs)
+    return f"""<!doctype html>
+<html><body style="margin:0;padding:24px;background:#fcfcfb;
+  font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.65;color:#0b0b0b">
+<div style="max-width:680px;margin:0 auto">
+<p style="margin:0 0 18px">{html.escape(greeting)}</p>
+{radar_img}
+{paras(big5_paras)}
+{bar_img}
+{paras(cbarq_paras)}
+<p style="margin:22px 0 0;color:#52514e">{html.escape(closing)}</p>
+</div>
+</body></html>"""
+
+
+def build_eml(subject, text_body, greeting, big5_paras, cbarq_paras, closing, radar_path, bar_path):
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg.set_content(text_body)
+
+    radar_cid = make_msgid()[1:-1] if radar_path else None
+    bar_cid = make_msgid()[1:-1] if bar_path else None
+    html_body = render_html(
+        greeting,
+        big5_paras,
+        cbarq_paras,
+        closing,
+        f"cid:{radar_cid}" if radar_cid else None,
+        f"cid:{bar_cid}" if bar_cid else None,
+    )
+    msg.add_alternative(html_body, subtype="html")
+
+    html_part = msg.get_payload()[-1]
+    for path, cid in ((radar_path, radar_cid), (bar_path, bar_cid)):
+        if path and cid:
+            html_part.add_related(
+                Path(path).read_bytes(), maintype="image", subtype="png", cid=f"<{cid}>"
+            )
+    return msg
 
 
 def main():
@@ -97,12 +194,18 @@ def main():
         "default standardizes against this sample",
     )
     parser.add_argument(
-        "--output-dir", default="output/emails", help="Directory for one .txt email per respondent"
+        "--cbarq-threshold",
+        type=float,
+        default=None,
+        help="Override the global C-BARQ statement threshold from the statements file",
+    )
+    parser.add_argument(
+        "--output-dir", default="output/emails", help="Directory for the per-respondent output"
     )
     parser.add_argument(
         "--summary",
         default="output/emails_summary.xlsx",
-        help="Path to write a summary workbook (raw scores, T-scores, bands, email text)",
+        help="Path to write a summary workbook (scores, T-scores, bands, flagged traits, text)",
     )
     args = parser.parse_args()
 
@@ -115,44 +218,94 @@ def main():
         with open(args.norms, encoding="utf-8") as f:
             norms = yaml.safe_load(f)
 
+    threshold = args.cbarq_threshold
+    if threshold is None:
+        threshold = float(statements.get("cbarq_threshold", DEFAULT_CBARQ_THRESHOLD))
+
     big5_raw = big_five_scores(df)
     big5_t = t_scores(big5_raw, norms)
+    cbarq = cbarq_scores(df)
 
     names = df["name"] if "name" in df.columns else pd.Series([None] * len(df), index=df.index)
     ids = df["شناسه پاسخ دهنده"] if "شناسه پاسخ دهنده" in df.columns else df.index.astype(str)
 
     out_dir = Path(args.output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    charts_dir = out_dir / "charts"
+    charts_dir.mkdir(parents=True, exist_ok=True)
 
     summary_rows = []
     for idx in df.index:
         name = names.loc[idx]
-        name = None if pd.isna(name) else str(name).strip()
-        subject, body = compose_email(name, big5_t.loc[idx], statements)
+        name = "Dog Owner" if pd.isna(name) else str(name).strip()
+        respondent_id = sanitize_filename(ids.loc[idx])
 
-        respondent_id = str(ids.loc[idx])
-        (out_dir / f"{sanitize_filename(respondent_id)}.txt").write_text(
-            f"Subject: {subject}\n\n{body}\n", encoding="utf-8"
+        t_row = big5_t.loc[idx]
+        cbarq_row = cbarq.loc[idx]
+
+        radar_path = None
+        if not t_row.isna().any():
+            radar_path = charts_dir / f"{respondent_id}_bigfive.png"
+            make_radar_chart(t_row.to_dict(), str(radar_path))
+
+        bar_path = None
+        if not cbarq_row.isna().all():
+            bar_path = charts_dir / f"{respondent_id}_cbarq.png"
+            make_cbarq_bar_chart(cbarq_row.to_dict(), str(bar_path), threshold=threshold)
+
+        subject = statements.get("subject", "Your Personality Report").format(name=name)
+        greeting = statements.get("greeting", "Dear {name},").format(name=name)
+        closing = statements.get(
+            "closing", "Thank you for participating in our study."
+        ).format(name=name)
+
+        big5_paras, cbarq_paras = build_paragraphs(name, t_row, cbarq_row, statements, threshold)
+        text_body = render_text(subject, greeting, big5_paras, cbarq_paras, closing)
+
+        (out_dir / f"{respondent_id}.html").write_text(
+            render_html(
+                greeting,
+                big5_paras,
+                cbarq_paras,
+                closing,
+                f"charts/{radar_path.name}" if radar_path else None,
+                f"charts/{bar_path.name}" if bar_path else None,
+            ),
+            encoding="utf-8",
         )
 
-        row = {"respondent_id": respondent_id, "name": name, "subject": subject, "body": body}
+        msg = build_eml(
+            subject, text_body, greeting, big5_paras, cbarq_paras, closing, radar_path, bar_path
+        )
+        (out_dir / f"{respondent_id}.eml").write_bytes(bytes(msg))
+
+        flagged = flagged_cbarq_traits(cbarq_row, statements, threshold)
+        row = {
+            "respondent_id": respondent_id,
+            "name": None if pd.isna(names.loc[idx]) else name,
+            "subject": subject,
+            "n_flagged_cbarq": len(flagged),
+            "flagged_cbarq": "; ".join(f"{t} ({s:.2f})" for t, s, _ in flagged),
+            "body": text_body,
+        }
         for domain in big5_raw.columns:
             t = big5_t.loc[idx, domain]
             row[f"{domain}_raw"] = big5_raw.loc[idx, domain]
             row[f"{domain}_T"] = t
             row[f"{domain}_band"] = get_band(t)
+        for trait in cbarq.columns:
+            row[f"{trait}_score"] = cbarq_row[trait]
         summary_rows.append(row)
 
     summary = pd.DataFrame(summary_rows)
     Path(args.summary).parent.mkdir(parents=True, exist_ok=True)
     summary.to_excel(args.summary, index=False)
 
-    print(f"Wrote {len(df)} emails to {out_dir}/")
+    print(f"Wrote {len(df)} emails (.html + .eml) and charts to {out_dir}/")
     print(f"Summary workbook: {args.summary}")
-    print("\nBand distribution:")
-    for domain in big5_raw.columns:
-        counts = summary[f"{domain}_band"].value_counts()
-        print(f"  {domain}: {counts.to_dict()}")
+    print(f"\nC-BARQ threshold: {threshold:g}")
+    print(f"Flagged traits per respondent: {summary['n_flagged_cbarq'].describe()[['mean','min','max']].to_dict()}")
+    counts = summary["n_flagged_cbarq"].value_counts().sort_index()
+    print(f"Respondents by number of flagged traits: {counts.to_dict()}")
 
 
 if __name__ == "__main__":
