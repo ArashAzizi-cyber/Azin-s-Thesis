@@ -1,26 +1,57 @@
-# Statement bank for the per-respondent Big Five personality email.
+# Statement bank for the per-respondent personality/behavior email.
 #
-# For every domain below, fill in the text for each of the five bands.
-# Leave a band blank ("") to skip that paragraph for respondents in it.
+# >>> THE TEXT BELOW IS PLACEHOLDER DRAFT COPY, WRITTEN ONLY SO THE PIPELINE
+# >>> CAN BE PREVIEWED END TO END. REPLACE EVERY STATEMENT WITH YOUR OWN.
 #
-# You can use {name} inside any statement (including greeting, closing,
-# and subject) and it will be replaced with the owner's name.
+# Leave a statement blank ("") to skip that paragraph entirely.
+# {name} may be used in any statement and is replaced with the owner's name.
 #
-# Bands are selected by the respondent's T-score for that domain,
+# BIG FIVE bands are selected by the respondent's T-score for that domain,
 # rounded to the nearest integer:
-#   very_low:   0 - 34
-#   low:       35 - 44
+#   very_low:   0 - 34      high:      56 - 65
+#   low:       35 - 44      very_high: 66 and above
 #   moderate:  45 - 55
-#   high:      56 - 65
-#   very_high: 66 and above
 #
 # T = 50 + 10 * (raw - mean) / sd, where raw is the sum of the domain's
 # 12 NEO items (range 12-60). Mean and sd come from this sample unless a
-# norms file is passed with --norms.
+# norms file is passed with --norms -- so "high" means high relative to the
+# other people in this study, not relative to the general population.
 
 greeting: "Dear {name},"
-closing: "Thank you for participating in our study."
-subject: "Your Personality Report"
+closing: "Thank you for taking part in our study. If you have any questions about your results, feel free to reply to this message."
+subject: "Your Personality & Dog Behavior Report"
+
+big_five:
+  Neuroticism:
+    very_low: "On emotional stability, you scored at the very calm end of our sample. You tend to stay even-tempered under pressure, and stressful situations rarely leave a lasting mark on your mood."
+    low: "You scored lower than most participants on emotional reactivity. You generally recover quickly from setbacks and are not easily unsettled by day-to-day worries."
+    moderate: "Your emotional reactivity is typical for our sample. Like most people, you feel stress and worry at times, but these feelings usually pass without disrupting your routine."
+    high: "You scored higher than most participants on emotional reactivity. You may notice worry, tension, or mood changes more often than others, particularly in demanding situations."
+    very_high: "You scored at the highly reactive end of our sample on this dimension. Stressful circumstances may affect you strongly and take longer to settle, and you may often find yourself anticipating what could go wrong."
+  Extraversion:
+    very_low: "You scored at the most reserved end of our sample. You likely prefer quiet, low-stimulation settings and find solitude genuinely restorative rather than lonely."
+    low: "You are more reserved than most participants. You probably enjoy company in smaller doses and prefer depth with a few people over broad social activity."
+    moderate: "Your sociability is typical for our sample. You are comfortable in company and equally comfortable on your own, adjusting to whichever the situation calls for."
+    high: "You scored higher than most participants on sociability. You likely draw energy from being around others and are quick to engage in conversation and shared activity."
+    very_high: "You scored at the most outgoing end of our sample. You are likely to seek out social contact actively, enjoy being at the center of activity, and feel most alive in lively surroundings."
+  Openness:
+    very_low: "You scored at the most conventional end of our sample. You likely prefer the familiar and practical, and value proven approaches over experimentation."
+    low: "You are more practically minded than most participants. You tend to prefer concrete, tried-and-tested ways of doing things over abstract or novel ones."
+    moderate: "Your openness to new experience is typical for our sample. You appreciate novelty and creativity while still valuing familiar routines."
+    high: "You scored higher than most participants on openness. You are likely curious, drawn to new ideas and experiences, and comfortable questioning conventional ways of doing things."
+    very_high: "You scored at the most exploratory end of our sample. Imagination, aesthetics, and unfamiliar ideas likely play a large part in your life, and you actively seek out variety."
+  Agreeableness:
+    very_low: "You scored at the most independent-minded end of our sample. You are direct about your own position and comfortable with disagreement and competition."
+    low: "You are more skeptical than most participants. You tend to weigh others' motives carefully and are not easily swayed by social pressure."
+    moderate: "Your interpersonal style is typical for our sample. You balance cooperation with your own interests, adapting to what a situation asks for."
+    high: "You scored higher than most participants on agreeableness. You are likely trusting, considerate, and inclined to look for cooperation rather than conflict."
+    very_high: "You scored at the most cooperative end of our sample. Compassion and harmony likely guide much of how you deal with others, and you readily put others' needs first."
+  Conscientiousness:
+    very_low: "You scored at the most flexible end of our sample on this dimension. You likely work spontaneously and keep your options open rather than planning far ahead."
+    low: "You are more spontaneous than most participants. You tend to take things as they come rather than working to a fixed plan or schedule."
+    moderate: "Your level of organization is typical for our sample. You can plan and follow through when it matters, while staying flexible when it does not."
+    high: "You scored higher than most participants on conscientiousness. You are likely organized, reliable, and persistent in seeing tasks through to the end."
+    very_high: "You scored at the most disciplined end of our sample. Planning, order, and follow-through likely shape your daily life, and you hold yourself to demanding standards."
 
 # ---------------------------------------------------------------------------
 # C-BARQ (dog behavior) statements.
@@ -38,55 +69,23 @@ subject: "Your Personality Report"
 #
 # --cbarq-threshold on the command line overrides the global value below.
 # ---------------------------------------------------------------------------
-cbarq_threshold: 2.0
+cbarq_threshold: 2.5
 
 # Optional lead-in paragraph, included only when at least one trait is flagged.
-cbarq_intro: ""
+cbarq_intro: "Turning to your dog: the chart above shows how your dog scored across the fourteen behavior areas we measured. The following areas stood out as relatively prominent in your answers."
 
 cbarq:
-  Excitability: ""
-  Stranger-directed aggression: ""
-  Owner-directed aggression: ""
-  Dog-directed aggression: ""
-  Familiar dog aggression: ""
-  Stranger-directed fear: ""
-  Nonsocial fear: ""
-  Dog-directed fear: ""
-  Touch sensitivity: ""
-  Separation-related behavior: ""
-  Attachment and attention-seeking: ""
-  Training difficulty: ""
-  Chasing: ""
-  Energy level: ""
-
-big_five:
-  Neuroticism:
-    very_low: ""
-    low: ""
-    moderate: ""
-    high: ""
-    very_high: ""
-  Extraversion:
-    very_low: ""
-    low: ""
-    moderate: ""
-    high: ""
-    very_high: ""
-  Openness:
-    very_low: ""
-    low: ""
-    moderate: ""
-    high: ""
-    very_high: ""
-  Agreeableness:
-    very_low: ""
-    low: ""
-    moderate: ""
-    high: ""
-    very_high: ""
-  Conscientiousness:
-    very_low: ""
-    low: ""
-    moderate: ""
-    high: ""
-    very_high: ""
+  Excitability: "Excitability: your dog becomes highly aroused by everyday events such as visitors arriving, the lead coming out, or preparations for a walk, and may take a while to settle again afterwards."
+  Stranger-directed aggression: "Stranger-directed aggression: your dog shows notable threatening or aggressive responses toward unfamiliar people, whether on walks or when strangers approach your home."
+  Owner-directed aggression: "Owner-directed aggression: your dog shows threatening responses toward you or other household members in certain situations, such as around food, resting places, or handling."
+  Dog-directed aggression: "Dog-directed aggression: your dog reacts with threatening or aggressive behavior toward unfamiliar dogs during encounters outside the home."
+  Familiar dog aggression: "Familiar dog aggression: tension or aggressive behavior occurs between your dog and other dogs living in the same household."
+  Stranger-directed fear: "Stranger-directed fear: your dog shows fearful or wary responses when approached by unfamiliar people, which may appear as avoidance, retreating, or freezing."
+  Nonsocial fear: "Nonsocial fear: your dog responds fearfully to non-social events such as loud noises, traffic, or unfamiliar objects and places."
+  Dog-directed fear: "Dog-directed fear: your dog appears anxious or fearful in the presence of unfamiliar dogs and tends to avoid rather than approach them."
+  Touch sensitivity: "Touch sensitivity: your dog is uncomfortable being handled in certain ways, for example during grooming, nail trimming, bathing, or veterinary examination."
+  Separation-related behavior: "Separation-related behavior: when left alone, your dog shows signs of distress such as restlessness, vocalizing, or house-soiling."
+  Attachment and attention-seeking: "Attachment and attention-seeking: your dog stays closely oriented to you, following you between rooms and seeking contact and attention frequently."
+  Training difficulty: "Training difficulty: your dog is slow to respond to familiar commands or is easily distracted during training, which can make consistent responses harder to achieve."
+  Chasing: "Chasing: your dog shows a strong tendency to chase moving animals such as birds, cats, or squirrels when the opportunity arises."
+  Energy level: "Energy level: your dog is highly active and playful, and likely needs substantial daily exercise and mental stimulation to settle comfortably."

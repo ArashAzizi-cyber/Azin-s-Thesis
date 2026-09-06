@@ -75,11 +75,14 @@ def make_radar_chart(t_scores: dict, path: str, title: str = "Your Big Five prof
     ax.scatter(angles, values, color=SERIES, s=44, zorder=4, edgecolors=SURFACE, linewidths=1.5)
 
     # Direct-label every vertex -- only five points, and the number is the message.
+    # Offset each label radially outward so it never sits on the polygon edge.
     for angle, value in zip(angles, values):
+        dx = 13 * math.sin(angle)
+        dy = 13 * math.cos(angle)
         ax.annotate(
             f"{value:.0f}",
             xy=(angle, value),
-            xytext=(0, 11),
+            xytext=(dx, dy),
             textcoords="offset points",
             ha="center",
             va="center",
@@ -91,6 +94,8 @@ def make_radar_chart(t_scores: dict, path: str, title: str = "Your Big Five prof
     ax.set_xticks(angles)
     ax.set_xticklabels(labels, fontsize=11, color=INK_SECONDARY)
     ax.tick_params(axis="x", pad=14)
+    # Put the radial scale midway between two axes, clear of the vertex labels.
+    ax.set_rlabel_position(360 / n / 2)
     ax.set_yticks([20, 30, 40, 50, 60, 70, 80])
     ax.set_yticklabels(["20", "30", "40", "50", "60", "70", "80"], fontsize=8, color=INK_MUTED)
     ax.grid(color=GRIDLINE, linewidth=1)
