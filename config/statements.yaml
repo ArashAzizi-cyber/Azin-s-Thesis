@@ -17,41 +17,41 @@
 # norms file is passed with --norms -- so "high" means high relative to the
 # other people in this study, not relative to the general population.
 
-greeting: "Dear {name},"
-closing: "Thank you for taking part in our study. If you have any questions about your results, feel free to reply to this message."
-subject: "Your Personality & Dog Behavior Report"
+greeting: "شرکت کننده عزیز:"
+closing: "ز اینکه در پژوهش من شرکت کردید، ممنونم. اگر سوالی درباره نتایج دارید میتوانید در جواب به این پیام بپرسید. اگر این گزارش برایتان مفید بود، لینک را برای دوستانتان بفرستید. باتشکر، آذین عزیزی"
+subject: "گزارش تست شخصیت شما و رفتار سگتان"
 
 big_five:
   Neuroticism:
-    very_low: "On emotional stability, you scored at the very calm end of our sample. You tend to stay even-tempered under pressure, and stressful situations rarely leave a lasting mark on your mood."
-    low: "You scored lower than most participants on emotional reactivity. You generally recover quickly from setbacks and are not easily unsettled by day-to-day worries."
-    moderate: "Your emotional reactivity is typical for our sample. Like most people, you feel stress and worry at times, but these feelings usually pass without disrupting your routine."
-    high: "You scored higher than most participants on emotional reactivity. You may notice worry, tension, or mood changes more often than others, particularly in demanding situations."
-    very_high: "You scored at the highly reactive end of our sample on this dimension. Stressful circumstances may affect you strongly and take longer to settle, and you may often find yourself anticipating what could go wrong."
+    very_low: "بسیار پایین: در برابر فشارهای روزمره آرامش چشمگیری نشان می‌دهید. موقعیت‌های تنش‌زا کمتر شما را از تعادل خارج می‌کنند و پس از یک اتفاق ناخوشایند نسبتاً سریع به حالت عادی بازمی‌گردید. این ثبات هیجانی در موقعیت‌هایی مانند مراجعه به کلینیک، سفر یا رویدادهای پیش‌بینی‌نشده، برای اطرافیان شما نقش یک نقطه‌ی آرامش را دارد."
+    low: "پایین: عموماً فردی خونسرد و کم‌تنش هستید. نگرانی معمولاً مدت زیادی ذهن شما را مشغول نمی‌کند و کمتر پیش می‌آید که اتفاقات کوچک روزمره حال شما را به‌هم بریزند. در شرایط غیرمنتظره معمولاً می‌توانید تمرکزتان را حفظ کنید."
+    moderate: "متوسط: مانند بیشتر افراد، گاهی نگران یا دلخور می‌شوید و گاهی خونسرد و بی‌خیال. سطح واکنش هیجانی شما در محدوده‌ی معمول قرار دارد و بسته به شرایط بالا و پایین می‌رود؛ الگویی که در جمعیت عمومی شایع‌ترین حالت است."
+    high: "بالا: نسبت به میانگین، هیجان‌ها را زودتر و عمیق‌تر تجربه می‌کنید. این حساسیت دو رو دارد: از یک سو ممکن است تنش و نگرانی بیشتری را تحمل کنید، و از سوی دیگر معمولاً تغییرات ریز در حال‌وهوای اطرافیان — از جمله حیوان خانگی‌تان — را زودتر از دیگران تشخیص می‌دهید."
+    very_high: "بسیار بالا: واکنش‌پذیری هیجانی شما در سطح بالایی قرار دارد؛ یعنی موقعیت‌های فشارآور را شدیدتر تجربه می‌کنید و بازگشت به آرامش ممکن است زمان بیشتری ببرد. تأکید می‌کنیم که این نمره یک تشخیص روان‌شناختی نیست و تنها توصیفی از سبک هیجانی شما بر پایه‌ی یک پرسشنامه‌ی خودگزارشی است. اگر این حساسیت در زندگی روزمره برایتان دشوار شده است، گفت‌وگو با یک متخصص می‌تواند کمک‌کننده باشد."
   Extraversion:
-    very_low: "You scored at the most reserved end of our sample. You likely prefer quiet, low-stimulation settings and find solitude genuinely restorative rather than lonely."
-    low: "You are more reserved than most participants. You probably enjoy company in smaller doses and prefer depth with a few people over broad social activity."
-    moderate: "Your sociability is typical for our sample. You are comfortable in company and equally comfortable on your own, adjusting to whichever the situation calls for."
-    high: "You scored higher than most participants on sociability. You likely draw energy from being around others and are quick to engage in conversation and shared activity."
-    very_high: "You scored at the most outgoing end of our sample. You are likely to seek out social contact actively, enjoy being at the center of activity, and feel most alive in lively surroundings."
+    very_low: "بسیار پایین: انرژی خود را عمدتاً از تنهایی، آرامش و جمع‌های بسیار کوچک می‌گیرید. شلوغی و تعاملات پرتعداد برایتان خسته‌کننده است و ترجیح می‌دهید وقتتان را در محیط‌های آرام و آشنا بگذرانید. این سبک زندگی معمولاً با روال‌های منظم و کم‌تحرک‌تر همراه است."
+    low: "پایین: کم‌حرف‌تر و محتاط‌تر از میانگین هستید. در جمع‌ها بیشتر شنونده‌اید تا آغازگر گفت‌وگو، و پس از تعاملات طولانی به زمانی برای تنها بودن نیاز دارید. روابط عمیق و محدود را به روابط گسترده ترجیح می‌دهید."
+    moderate: "متوسط: بسته به موقعیت، هم می‌توانید در جمع فعال و گرم باشید و هم از تنهایی لذت ببرید. نه خیلی به شلوغی نیاز دارید و نه از آن گریزانید؛ تعادلی که به شما انعطاف می‌دهد."
+    high: "بالا: فردی اجتماعی، پرحرارت و پرانرژی هستید. حضور در جمع معمولاً به شما انرژی می‌دهد و از آغاز کردن گفت‌وگو و آشنایی‌های تازه استقبال می‌کنید. فعالیت‌های گروهی و بیرون از خانه بخش پررنگی از هفته‌ی شماست."
+    very_high: "بسیار بالا: بسیار اجتماعی و پرشور هستید و در جمع‌ها اغلب نقش محرک و مرکز انرژی را دارید. سکون و تنهایی طولانی به‌سرعت شما را بی‌قرار می‌کند و به تحرک، تنوع و ارتباط مداوم نیاز دارید."
   Openness:
-    very_low: "You scored at the most conventional end of our sample. You likely prefer the familiar and practical, and value proven approaches over experimentation."
-    low: "You are more practically minded than most participants. You tend to prefer concrete, tried-and-tested ways of doing things over abstract or novel ones."
-    moderate: "Your openness to new experience is typical for our sample. You appreciate novelty and creativity while still valuing familiar routines."
-    high: "You scored higher than most participants on openness. You are likely curious, drawn to new ideas and experiences, and comfortable questioning conventional ways of doing things."
-    very_high: "You scored at the most exploratory end of our sample. Imagination, aesthetics, and unfamiliar ideas likely play a large part in your life, and you actively seek out variety."
+    very_low: "بسیار پایین: به امور عملی، ملموس و آشنا گرایش روشنی دارید. روش‌های امتحان‌شده را به تجربه‌های تازه ترجیح می‌دهید و نسبت به تغییرِ بی‌دلیلِ روال‌ها بدبین هستید — رویکردی که ثبات و پیش‌بینی‌پذیری زیادی به زندگی‌تان می‌دهد."
+    low: "پایین: بیشتر به سنت، تجربه‌ی عملی و راه‌حل‌های شناخته‌شده تکیه می‌کنید. لزوماً مخالف نوآوری نیستید، اما پیش از پذیرش یک ایده‌ی تازه ترجیح می‌دهید کارآمدی‌اش را ببینید."
+    moderate: "متوسط: میان کنجکاوی و عمل‌گرایی تعادل دارید. از ایده‌ها و تجربه‌های تازه استقبال می‌کنید، به شرطی که کاربرد روشنی داشته باشند؛ اما در عین حال به روال‌های جاافتاده هم پایبند می‌مانید."
+    high: "بالا: کنجکاو، خیال‌پرداز و علاقه‌مند به تجربه‌های تازه هستید. از هنر، ایده‌های غیرمعمول و نگاه‌های متفاوت لذت می‌برید و معمولاً حاضرید روش‌های جدید را امتحان کنید — از جمله در نگهداری و آموزش حیوانات."
+    very_high: "بسیار بالا: گشودگی شما به تجربه در سطح بسیار بالایی است. تنوع، خلاقیت و کاوش فکری برایتان نیازی اساسی است و از زیر سؤال بردن قراردادها ابایی ندارید. نقطه‌ی مقابلش این است که روال‌های تکراری زود شما را بی‌حوصله می‌کنند."
   Agreeableness:
-    very_low: "You scored at the most independent-minded end of our sample. You are direct about your own position and comfortable with disagreement and competition."
-    low: "You are more skeptical than most participants. You tend to weigh others' motives carefully and are not easily swayed by social pressure."
-    moderate: "Your interpersonal style is typical for our sample. You balance cooperation with your own interests, adapting to what a situation asks for."
-    high: "You scored higher than most participants on agreeableness. You are likely trusting, considerate, and inclined to look for cooperation rather than conflict."
-    very_high: "You scored at the most cooperative end of our sample. Compassion and harmony likely guide much of how you deal with others, and you readily put others' needs first."
+    very_low: "بسیار پایین: در روابط، صراحت و رقابت‌جویی را بر همراهی و کوتاه‌آمدن ترجیح می‌دهید. اعتماد را به‌سادگی نمی‌بخشید و پیش از پذیرش حرف دیگران، آن را می‌سنجید. این سبک در مذاکره و دفاع از منافع خود یک مزیت است."
+    low: "پایین: رک و بی‌تعارف هستید و در برابر خواسته‌های دیگران به‌راحتی کوتاه نمی‌آیید. انتقاد کردن برایتان دشوار نیست و شک‌ورزی سالمی نسبت به انگیزه‌ی دیگران دارید."
+    moderate: "متوسط: بسته به موقعیت، هم می‌توانید همراهی و گذشت نشان دهید و هم روی خواسته‌ی خود بایستید. در بیشتر روابط تعادلی میان همکاری و مرزگذاری برقرار می‌کنید."
+    high: "بالا: فردی همدل، مهربان و اهل همکاری هستید. معمولاً نیت خوب را در دیگران فرض می‌گیرید و از درگیری پرهیز می‌کنید. این ویژگی در مراقبت از موجودی که نمی‌تواند نیازش را بیان کند، سرمایه‌ی مهمی است."
+    very_high: "بسیار بالا: همدلی و گذشت در شما بسیار برجسته است و به‌ندرت نیازهای خودتان را بر نیاز دیگران مقدم می‌کنید. نکته‌ای که ارزش توجه دارد این است که مرزگذاری — چه با آدم‌ها و چه در آموزش حیوان — گاهی برایتان دشوار می‌شود."
   Conscientiousness:
-    very_low: "You scored at the most flexible end of our sample on this dimension. You likely work spontaneously and keep your options open rather than planning far ahead."
-    low: "You are more spontaneous than most participants. You tend to take things as they come rather than working to a fixed plan or schedule."
-    moderate: "Your level of organization is typical for our sample. You can plan and follow through when it matters, while staying flexible when it does not."
-    high: "You scored higher than most participants on conscientiousness. You are likely organized, reliable, and persistent in seeing tasks through to the end."
-    very_high: "You scored at the most disciplined end of our sample. Planning, order, and follow-through likely shape your daily life, and you hold yourself to demanding standards."
+    very_low: "بسیار پایین: سبک زندگی شما خودانگیخته و انعطاف‌پذیر است. برنامه‌ریزی بلندمدت و پایبندی به روال ثابت برایتان جذاب نیست و ترجیح می‌دهید در لحظه تصمیم بگیرید. این انعطاف در شرایط غیرمنتظره به کارتان می‌آید."
+    low: "پایین: کمتر از میانگین به نظم و برنامه پایبندید و گاهی کارها را به تأخیر می‌اندازید. در عوض، خود را با تغییر شرایط سریع‌تر هماهنگ می‌کنید و کمتر اسیر جزئیات می‌شوید."
+    moderate: "متوسط: در بیشتر کارها به‌قدر کافی منظم و پیگیر هستید، هرچند همیشه بی‌نقص نیست. تعادلی میان برنامه‌ریزی و انعطاف دارید که در زندگی روزمره کارآمد است."
+    high: "بالا: منظم، هدفمند و قابل‌اتکا هستید. کارها را پیش از موعد پیش می‌برید و به تعهدهایتان پایبندید. روال‌های ثابت روزانه — که برای حیوان خانگی بسیار ارزشمندند — احتمالاً بخشی از زندگی شماست."
+    very_high: "بسیار بالا: وظیفه‌شناسی شما در سطح بسیار بالایی است: بسیار منظم، دقیق و پیگیر. استانداردهای بالایی برای خودتان تعریف می‌کنید. نکته‌ای برای توجه این است که همین دقت، گاهی می‌تواند به سخت‌گیری بیش‌ازحد نسبت به خود یا دیگران بینجامد."
 
 # ---------------------------------------------------------------------------
 # C-BARQ (dog behavior) statements.
@@ -75,17 +75,31 @@ cbarq_threshold: 2.5
 cbarq_intro: "Turning to your dog: the chart above shows how your dog scored across the fourteen behavior areas we measured. The following areas stood out as relatively prominent in your answers."
 
 cbarq:
-  Excitability: "Excitability: your dog becomes highly aroused by everyday events such as visitors arriving, the lead coming out, or preparations for a walk, and may take a while to settle again afterwards."
-  Stranger-directed aggression: "Stranger-directed aggression: your dog shows notable threatening or aggressive responses toward unfamiliar people, whether on walks or when strangers approach your home."
-  Owner-directed aggression: "Owner-directed aggression: your dog shows threatening responses toward you or other household members in certain situations, such as around food, resting places, or handling."
-  Dog-directed aggression: "Dog-directed aggression: your dog reacts with threatening or aggressive behavior toward unfamiliar dogs during encounters outside the home."
-  Familiar dog aggression: "Familiar dog aggression: tension or aggressive behavior occurs between your dog and other dogs living in the same household."
-  Stranger-directed fear: "Stranger-directed fear: your dog shows fearful or wary responses when approached by unfamiliar people, which may appear as avoidance, retreating, or freezing."
-  Nonsocial fear: "Nonsocial fear: your dog responds fearfully to non-social events such as loud noises, traffic, or unfamiliar objects and places."
-  Dog-directed fear: "Dog-directed fear: your dog appears anxious or fearful in the presence of unfamiliar dogs and tends to avoid rather than approach them."
-  Touch sensitivity: "Touch sensitivity: your dog is uncomfortable being handled in certain ways, for example during grooming, nail trimming, bathing, or veterinary examination."
-  Separation-related behavior: "Separation-related behavior: when left alone, your dog shows signs of distress such as restlessness, vocalizing, or house-soiling."
-  Attachment and attention-seeking: "Attachment and attention-seeking: your dog stays closely oriented to you, following you between rooms and seeking contact and attention frequently."
-  Training difficulty: "Training difficulty: your dog is slow to respond to familiar commands or is easily distracted during training, which can make consistent responses harder to achieve."
-  Chasing: "Chasing: your dog shows a strong tendency to chase moving animals such as birds, cats, or squirrels when the opportunity arises."
-  Energy level: "Energy level: your dog is highly active and playful, and likely needs substantial daily exercise and mental stimulation to settle comfortably."
+  Excitability: " هیجان‌پذیری
+سگ شما به‌سرعت و شدت برانگیخته می‌شود و آرام شدنش زمان می‌برد. آستانه‌ی تحریک در سگ‌ها ذاتاً متفاوت است، پس این به‌خودی‌خود نشانه‌ی مشکل نیست؛ اما اگر این حالت به‌تازگی و به‌طور ناگهانی شدت گرفته، بررسی درد یا اختلال تیروئید توسط دامپزشک منطقی است. کار مؤثر: پیش از هر فعالیت هیجان‌انگیز — بستن قلاده، باز کردن در، سوار شدن به ماشین — چند ثانیه مکث کنید و تنها زمانی ادامه دهید که آرام ایستاده است. همین تمرین ساده در چند هفته آستانه‌ی او را بالا می‌برد."
+  Stranger-directed aggression: "پرخاشگری نسبت به غریبه‌ها
+سگ شما در مواجهه با افراد ناآشنا واکنش پرخاشگرانه نشان می‌دهد. در بیشتر موارد ریشه‌ی این رفتار ترس است، نه تهاجم؛ سگ تلاش می‌کند فاصله ایجاد کند. درد مزمن هم آستانه‌ی تحمل را پایین می‌آورد، بنابراین یک معاینه‌ی عمومی ارزش دارد. کار مؤثر: نگذارید افراد ناآشنا مستقیم به سمت او بیایند، دست دراز کنند یا به چشمانش خیره شوند؛ فاصله را حفظ کنید و در همان فاصله‌ای که هنوز آرام است به او پاداش بدهید. برای یک برنامه‌ی منظم، مراجعه به متخصص رفتار دامپزشکی توصیه می‌شود."
+  Owner-directed aggression: "پرخاشگری نسبت به صاحب و اعضای خانواده
+سگ شما در موقعیت‌هایی مانند نزدیک شدن به غذا، اسباب‌بازی یا جای استراحتش واکنش پرخاشگرانه نشان می‌دهد. این «نافرمانی» نیست؛ محافظت از منابع الگویی طبیعی و نسبتاً شایع است. درد جسمی هم یکی از شایع‌ترین علل نادیده‌گرفته‌شده است، پس معاینه‌ی دامپزشکی گام نخست است. کار مؤثر: به‌جای گرفتن مستقیم شیء از دهان او، روش معاوضه را جایگزین کنید — چیزی باارزش‌تر پیشنهاد دهید و شیء را پس از رها کردن بردارید. از تنبیه و رویارویی مستقیم بپرهیزید؛ در این حالت تقریباً همیشه وضعیت را بدتر می‌کند. با توجه به احتمال گازگرفتگی در محیط خانه، ارزیابی توسط متخصص رفتار دامپزشکی توصیه‌ی جدی ماست."
+  Dog-directed aggression: "پرخاشگری نسبت به سگ‌های غریبه
+سگ شما در برخورد با سگ‌های ناآشنا واکنش شدید نشان می‌دهد. این رفتار اغلب از ترس یا تجربه‌ی ناخوشایند پیشین می‌آید و در سگ‌هایی که روی قلاده محدود شده‌اند شایع‌تر است. اگر بروز آن تازه است، درد مفاصل یا افت بینایی را با دامپزشک بررسی کنید. کار مؤثر: مسیر پیاده‌روی خلوت‌تری انتخاب کنید و در فاصله‌ای که هنوز آرام است به او خوراکی بدهید تا دیدن سگ دیگر با تجربه‌ای خوشایند پیوند بخورد. پارک‌های آزاد سگ‌ها فعلاً گزینه‌ی مناسبی نیست."
+  Familiar dog aggression: "پرخاشگری نسبت به سگ‌های آشنای هم‌خانه
+میان سگ شما و سگ هم‌خانه‌اش تنش قابل‌توجهی وجود دارد. درگیری میان سگ‌های هم‌خانه معمولاً بر سر منابع (غذا، جای خواب، توجه شما) شکل می‌گیرد و ناشی از بدرفتاری هیچ‌کدام نیست. درد در یکی از دو سگ می‌تواند محرک شروع درگیری‌ها باشد و ارزش بررسی دارد. کار مؤثر: تغذیه و استراحت هر دو را در فضای جدا انجام دهید و برای هرکدام جای امن مستقلی فراهم کنید. تا زمان ارزیابی تخصصی، لحظات پرتنش — ورود شما به خانه، پخش کردن غذا، رسیدن مهمان — را زیر نظر داشته باشید."
+  Stranger-directed fear: "ترس از غریبه‌ها
+سگ شما در حضور افراد ناآشنا به‌وضوح مضطرب می‌شود. ترس یک واکنش هیجانی است، نه یک انتخاب؛ بنابراین نه با تنبیه از بین می‌رود و نه با نوازش تقویت می‌شود. اگر این ترس اخیراً شدت گرفته، افت شنوایی یا بینایی و نیز درد را با دامپزشک بررسی کنید. کار مؤثر: هرگز او را به نزدیک شدن مجبور نکنید؛ اجازه دهید خودش فاصله را انتخاب کند و از مهمان‌ها بخواهید او را نادیده بگیرند تا خودش جلو بیاید. آرام کردن سگ ترسیده هیچ اشکالی ندارد."
+  Nonsocial fear: "ترس غیراجتماعی
+سگ شما نسبت به صداهای بلند، سطوح ناآشنا یا موقعیت‌های جدید ترس قابل‌توجهی نشان می‌دهد. این نوع ترس بخشی ژنتیکی و بخشی ناشی از کمبود مواجهه در دوران توله‌گی است. درد مفاصل هم می‌تواند به ترس از سطوح لغزنده یا پله منجر شود، پس ارزش بررسی دارد. کار مؤثر: یک «پناهگاه امن» ثابت در خانه بسازید — گوشه‌ای آرام با تشک و پوشش — و هرگز او را از آنجا بیرون نکشید. در روزهای پرسروصدا صدای پس‌زمینه‌ی ملایم کمک‌کننده است. اگر ترس مزمن شده، درمان ترکیبی رفتاری و دارویی را با دامپزشک مطرح کنید."
+  Dog-directed fear: "ترس از سگ‌های غریبه
+سگ شما در مواجهه با سگ‌های ناآشنا مضطرب می‌شود و تلاش می‌کند فاصله بگیرد. نکته‌ی مهم این است که ترس درمان‌نشده با گذشت زمان می‌تواند به پرخاشگری دفاعی تبدیل شود، چون سگ یاد می‌گیرد تنها راه دور کردن تهدید، واکنش پیش‌دستانه است. کار مؤثر: به‌جای مواجهه در جمع سگ‌ها، پیاده‌روی موازی و با فاصله‌ی زیاد در کنار یک سگ آرام و آشنا را امتحان کنید و فاصله را در طول هفته‌ها کم کنید. همیشه راه عقب‌نشینی را برایش باز بگذارید."
+  Touch sensitivity: "حساسیت به لمس
+سگ شما در برابر کوتاه کردن ناخن، حمام یا نظافت مقاومت قابل‌توجهی نشان می‌دهد. مهم‌ترین نکته این است که حساسیت زیاد به لمس — به‌ویژه اگر نسبتاً تازه باشد — می‌تواند نشانه‌ی درد جسمی باشد؛ مشکلات مفصلی، عفونت گوش، بیماری پوستی و دندان‌درد از شایع‌ترین علل هستند. بنابراین پیش از هر برنامه‌ی رفتاری، معاینه‌ی دامپزشکی را در اولویت بگذارید. کار مؤثر: پس از رد شدن علت پزشکی، روزی یک دقیقه لمس کوتاه پنجه‌ها یا مناطق حساس دیگر، همراه با خوراکی محبوب را تمرین کنید و پیش از آنکه ناراحت شود متوقف شوید. پیشرفت در این تمرین به هفته‌ها زمان نیاز دارد، نه روزها."
+  Separation-related behavior: "رفتارهای مرتبط با جدایی
+سگ شما هنگام تنها ماندن به‌وضوح مضطرب می‌شود. این رفتارها لجبازی یا تلافی نیستند؛ نشانه‌ی پریشانی واقعی‌اند و تنبیه پس از بازگشت به خانه فقط اضطراب را بیشتر می‌کند. ادرار یا مدفوع هنگام تنهایی می‌تواند علت پزشکی هم داشته باشد و ارزش بررسی دارد. کار مؤثر: خداحافظی و سلام را کوتاه و بی‌هیجان کنید و تمرین تنهایی را از چند دقیقه شروع کرده و به‌تدریج طولانی کنید. یک اسباب‌بازی پرشده از خوراک، لحظه‌ی خروج شما را به اتفاقی خوشایند تبدیل می‌کند. در موارد شدید، مشورت با دامپزشک درباره‌ی درمان دارویی همراه توصیه می‌شود."
+  Attachment and attention-seeking: "دلبستگی و جلب توجه
+سگ شما وابستگی زیادی به شما دارد و مدام دنبالتان می‌آید. این به‌خودی‌خود مشکل نیست و بیشتر نشانه‌ی پیوند قوی میان شماست؛ اما اگر با اضطراب هنگام تنها ماندن همراه باشد، ارزش توجه دارد. افزایش ناگهانی چسبندگی در سگ‌های مسن‌تر گاهی نشانه‌ی افت شناختی یا درد است. کار مؤثر: به او بیاموزید در جای مشخصی — تشک یا پتوی خودش — برای مدت کوتاه بماند و همان‌جا پاداش بگیرد. هدف کم کردن محبت نیست؛ ساختن این اطمینان است که دور بودن از شما هم امن است."
+  Training difficulty: "دشواری در آموزش
+سگ شما به‌سختی روی فرمان‌ها تمرکز می‌کند و زود حواسش پرت می‌شود. پیش از هر نتیجه‌گیری رفتاری، شنوایی و بینایی او را با دامپزشک بررسی کنید؛ بخش قابل‌توجهی از آنچه «بی‌توجهی» به نظر می‌رسد در واقع نشنیدن است. درد هم تمرکز را کاهش می‌دهد. کار مؤثر پس از رد شدن علل پزشکی: جلسات تمرین را به پنج دقیقه و چند نوبت در روز تقسیم کنید، از محیط آرام شروع کنید و محرک‌ها را به‌تدریج اضافه کنید. پاداش — خوراکی یا بازی — بلافاصله پس از رفتار درست، مؤثرترین ابزار است؛ تنبیه سرعت یادگیری را کم می‌کند."
+  Chasing: "رفتار تعقیب
+سگ شما تمایل قوی به تعقیب حیوانات یا اشیای متحرک دارد. این یک غریزه‌ی طبیعی شکارگرانه است و «اصلاح» نمی‌شود، اما می‌توان آن را به مسیری امن هدایت کرد. نکته‌ی اصلی اینجا ایمنی است: تعقیب ناگهانی در نزدیکی خیابان از شایع‌ترین علل تصادف سگ‌هاست. کار مؤثر: در فضای بدون حصار حتماً از قلاده استفاده کنید و روی فرمان بازگشت در محیط امن و با پاداشی بسیار باارزش کار کنید. بازی‌های جایگزین مانند پرتاب توپ یا اسباب‌بازی کششی، همین انرژی را به شکلی بی‌خطر تخلیه می‌کنند."
+  Energy level: "سطح انرژی
+سگ شما بسیار پرانرژی و پرتحرک است. این یک ویژگی است، نه مشکل — اما اگر انرژی‌اش تخلیه نشود، معمولاً به شکل رفتارهای تخریبی، بی‌قراری یا واق زدن مداوم بروز می‌کند. بی‌قراری شدید و ناتوانی در آرام گرفتن، در موارد نادر می‌تواند نشانه‌ی درد یا مشکل تیروئید هم باشد. کار مؤثر: ترکیب فعالیت بدنی و ذهنی بسیار مؤثرتر از پیاده‌روی طولانی به‌تنهایی است؛ پانزده دقیقه بازی بویایی — پنهان کردن خوراکی در خانه — یا یک اسباب‌بازی پازلی، می‌تواند به‌اندازه‌ی یک ساعت راه رفتن او را خسته می‌کند."
