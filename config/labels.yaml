@@ -1,0 +1,45 @@
+# Display labels for the charts.
+#
+# The scripts compute everything under the English trait keys; this file only
+# controls what is PRINTED on the two charts. Edit the values freely -- the
+# keys on the left must stay exactly as they are.
+#
+# Persian text is reshaped and bidi-ordered automatically before drawing, so
+# write it here naturally, right to left.
+#
+# Set persian_digits: true to render numbers as ۰۱۲۳۴ instead of 01234.
+
+persian_digits: true
+
+big_five:
+  Neuroticism: "روان‌رنجورخویی"
+  Extraversion: "برون‌گرایی"
+  Openness: "گشودگی به تجربه"
+  Agreeableness: "توافق‌پذیری"
+  Conscientiousness: "وظیفه‌شناسی"
+
+cbarq:
+  Excitability: "تحریک‌پذیری"
+  Stranger-directed aggression: "پرخاشگری نسبت به غریبه"
+  Owner-directed aggression: "پرخاشگری نسبت به صاحب"
+  Dog-directed aggression: "پرخاشگری نسبت به سگ غریبه"
+  Familiar dog aggression: "پرخاشگری نسبت به سگ آشنا"
+  Stranger-directed fear: "ترس از غریبه"
+  Nonsocial fear: "ترس غیراجتماعی"
+  Dog-directed fear: "ترس از سگ‌های دیگر"
+  Touch sensitivity: "حساسیت به لمس"
+  Separation-related behavior: "رفتارهای مرتبط با جدایی"
+  Attachment and attention-seeking: "دلبستگی و توجه‌طلبی"
+  Training difficulty: "دشواری آموزش"
+  Chasing: "تعقیب کردن"
+  Energy level: "سطح انرژی"
+
+charts:
+  radar_title: "نیم‌رخ شخصیتی شما (نمره T)"
+  radar_note: "نوار سایه‌دار = محدوده متوسط (T بین ۴۵ تا ۵۵)"
+  cbarq_title: "نیم‌رخ رفتاری سگ شما"
+  cbarq_xlabel: "نمره (۰ = هرگز، ۴ = همیشه)"
+  threshold_label: "آستانه"
+  legend_above: "برابر یا بالاتر از آستانه"
+  legend_below: "پایین‌تر از آستانه"
+  omitted_note: "{n} ویژگی نمایش داده نشد: پاسخ‌های کافی برای محاسبه وجود نداشت."

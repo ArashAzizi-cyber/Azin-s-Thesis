@@ -3,3 +3,5 @@ openpyxl
 pyyaml
 matplotlib
 scipy
+arabic-reshaper
+python-bidi

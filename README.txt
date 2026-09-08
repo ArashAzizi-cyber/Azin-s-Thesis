@@ -168,6 +168,8 @@ STEP 3 - COMPILE THE EMAILS
 
 Options:
   --statements PATH        Statement bank (default config/statements.yaml)
+  --labels PATH            Chart display labels (default config/labels.yaml)
+  --direction auto|rtl|ltr Email text direction (default auto)
   --norms PATH             YAML of published norms, {Domain: {mean: m, sd: s}};
                            without it, T-scores are standardized to this sample
   --cbarq-threshold N      Override the global threshold from the config
@@ -215,10 +217,34 @@ NOTES AND LIMITATIONS
   the data. If the source data has not already been reverse-coded where the
   NEO-FFI requires it, that must be handled before running this analysis.
 
-- Chart labels are in English. Rendering Persian labels in matplotlib requires a
-  font with Arabic-script glyphs plus RTL shaping (arabic_reshaper, python-bidi);
-  this is not currently set up. Email body text is unaffected -- it renders in
-  whatever language the statements are written in.
+- Persian / right-to-left output is supported end to end:
+
+    * Email text direction is decided automatically. If the statements contain
+      Persian or Arabic characters, the HTML is emitted with dir="rtl",
+      right-aligned paragraphs, an Arabic-capable font stack and a taller line
+      height, and each paragraph of the plain-text alternative is prefixed with
+      a right-to-left mark. Force it either way with --direction rtl|ltr.
+
+    * Chart labels come from config/labels.yaml, which ships with Persian names
+      for all five domains, all fourteen C-BARQ traits, and every chart title,
+      axis label and legend entry. Only the values are translated -- the keys on
+      the left must keep their English names, since the scripts compute against
+      them. Delete or rename the file to fall back to English labels.
+
+    * Persian chart text is reshaped (arabic_reshaper) and bidi-ordered
+      (python-bidi) before drawing, because matplotlib does not shape cursive
+      scripts itself. Glyphs come from Noto Sans Arabic with DejaVu Sans behind
+      it for Latin and symbols. Install the font with:
+          apt-get install -y fonts-noto-core
+      Without an Arabic-capable font, Persian labels render as blank boxes.
+
+    * When the labels are Persian the C-BARQ bar chart mirrors itself: bars grow
+      right to left from the right edge, trait names sit on the right, and the
+      title, legend and footnote flip accordingly, so the chart reads in the
+      same direction as the text. The radar chart needs no mirroring.
+
+    * persian_digits: true in config/labels.yaml renders numbers as ۰۱۲۳۴ with
+      the Persian decimal separator. Set it to false for Latin digits.
 
 - Privacy. Data and output directories are gitignored. Output files are named by
   anonymous response ID rather than by name, but the email bodies themselves

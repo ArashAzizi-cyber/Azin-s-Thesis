@@ -41,7 +41,11 @@ import pandas as pd
 import yaml
 
 from analyze_questionnaire import big_five_scores, cbarq_scores, load_data, t_scores
-from charts import make_cbarq_bar_chart, make_radar_chart
+from charts import has_rtl, make_cbarq_bar_chart, make_radar_chart
+
+# Right-to-left mark: hints the direction of a paragraph in the plain-text part,
+# where there is no markup to carry it.
+RLM = "‏"
 
 # Upper bound (inclusive) of each band, applied to the rounded T-score.
 T_SCORE_BANDS = [
@@ -115,17 +119,25 @@ def build_paragraphs(name, t_row, cbarq_row, statements, default_threshold):
     return big5_paras, cbarq_paras
 
 
-def render_text(subject, greeting, big5_paras, cbarq_paras, closing):
+def render_text(subject, greeting, big5_paras, cbarq_paras, closing, rtl=False):
     parts = [greeting, ""]
     parts += big5_paras
     parts += cbarq_paras
     parts += ["", closing]
+    if rtl:
+        # Prefix each non-empty paragraph so clients lay it out right-to-left.
+        parts = [RLM + p if p else p for p in parts]
     return "\n\n".join(parts)
 
 
-def render_html(greeting, big5_paras, cbarq_paras, closing, radar_src, bar_src):
+def render_html(greeting, big5_paras, cbarq_paras, closing, radar_src, bar_src, rtl=False):
+    direction = "rtl" if rtl else "ltr"
+    align = "right" if rtl else "left"
+
     def paras(items):
-        return "\n".join(f'<p style="margin:0 0 14px">{html.escape(p)}</p>' for p in items)
+        return "\n".join(
+            f'<p style="margin:0 0 14px;text-align:{align}">{html.escape(p)}</p>' for p in items
+        )
 
     radar_img = (
         f'<img src="{radar_src}" alt="Big Five profile radar chart" '
@@ -140,22 +152,34 @@ def render_html(greeting, big5_paras, cbarq_paras, closing, radar_src, bar_src):
         else ""
     )
 
+    # Persian/Arabic gets a font stack with Arabic-script coverage and a taller
+    # line-height, which those scripts need to stay legible.
+    font_stack = (
+        "Vazirmatn,Tahoma,'Noto Sans Arabic','Segoe UI',Arial,sans-serif"
+        if rtl
+        else "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
+    )
+    line_height = "1.9" if rtl else "1.65"
+
     return f"""<!doctype html>
-<html><body style="margin:0;padding:24px;background:#fcfcfb;
-  font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-  font-size:15px;line-height:1.65;color:#0b0b0b">
-<div style="max-width:680px;margin:0 auto">
-<p style="margin:0 0 18px">{html.escape(greeting)}</p>
-{radar_img}
+<html dir="{direction}" lang="{'fa' if rtl else 'en'}">
+<body dir="{direction}" style="margin:0;padding:24px;background:#fcfcfb;
+  font-family:{font_stack};
+  font-size:15px;line-height:{line_height};color:#0b0b0b;direction:{direction}">
+<div dir="{direction}" style="max-width:680px;margin:0 auto;direction:{direction};
+  text-align:{align}">
+<p style="margin:0 0 18px;text-align:{align}">{html.escape(greeting)}</p>
+<div style="text-align:center">{radar_img}</div>
 {paras(big5_paras)}
-{bar_img}
+<div style="text-align:center">{bar_img}</div>
 {paras(cbarq_paras)}
-<p style="margin:22px 0 0;color:#52514e">{html.escape(closing)}</p>
+<p style="margin:22px 0 0;color:#52514e;text-align:{align}">{html.escape(closing)}</p>
 </div>
 </body></html>"""
 
 
-def build_eml(subject, text_body, greeting, big5_paras, cbarq_paras, closing, radar_path, bar_path):
+def build_eml(subject, text_body, greeting, big5_paras, cbarq_paras, closing, radar_path, bar_path,
+              rtl=False):
     msg = EmailMessage()
     msg["Subject"] = subject
     msg.set_content(text_body)
@@ -169,6 +193,7 @@ def build_eml(subject, text_body, greeting, big5_paras, cbarq_paras, closing, ra
         closing,
         f"cid:{radar_cid}" if radar_cid else None,
         f"cid:{bar_cid}" if bar_cid else None,
+        rtl=rtl,
     )
     msg.add_alternative(html_body, subtype="html")
 
@@ -194,6 +219,18 @@ def main():
         "default standardizes against this sample",
     )
     parser.add_argument(
+        "--labels",
+        default="config/labels.yaml",
+        help="Chart display labels (Persian by default); ignored if the file is absent",
+    )
+    parser.add_argument(
+        "--direction",
+        choices=["auto", "rtl", "ltr"],
+        default="auto",
+        help="Email text direction. 'auto' (default) uses RTL when the statements "
+        "contain Persian/Arabic text",
+    )
+    parser.add_argument(
         "--cbarq-threshold",
         type=float,
         default=None,
@@ -217,6 +254,23 @@ def main():
     if args.norms:
         with open(args.norms, encoding="utf-8") as f:
             norms = yaml.safe_load(f)
+
+    labels_cfg = {}
+    if Path(args.labels).exists():
+        with open(args.labels, encoding="utf-8") as f:
+            labels_cfg = yaml.safe_load(f) or {}
+    big5_labels = labels_cfg.get("big_five", {})
+    cbarq_labels = labels_cfg.get("cbarq", {})
+    chart_text = labels_cfg.get("charts", {})
+    persian_digits = bool(labels_cfg.get("persian_digits", False))
+
+    # RTL is decided by the statements themselves, so a Persian statement bank
+    # needs no extra configuration.
+    if args.direction == "auto":
+        sample = yaml.dump(statements, allow_unicode=True)
+        rtl = has_rtl(sample)
+    else:
+        rtl = args.direction == "rtl"
 
     threshold = args.cbarq_threshold
     if threshold is None:
@@ -245,12 +299,18 @@ def main():
         radar_path = None
         if not t_row.isna().any():
             radar_path = charts_dir / f"{respondent_id}_bigfive.png"
-            make_radar_chart(t_row.to_dict(), str(radar_path))
+            make_radar_chart(
+                t_row.to_dict(), str(radar_path),
+                labels=big5_labels, text=chart_text, persian_digits=persian_digits,
+            )
 
         bar_path = None
         if not cbarq_row.isna().all():
             bar_path = charts_dir / f"{respondent_id}_cbarq.png"
-            make_cbarq_bar_chart(cbarq_row.to_dict(), str(bar_path), threshold=threshold)
+            make_cbarq_bar_chart(
+                cbarq_row.to_dict(), str(bar_path), threshold=threshold,
+                labels=cbarq_labels, text=chart_text, persian_digits=persian_digits,
+            )
 
         subject = statements.get("subject", "Your Personality Report").format(name=name)
         greeting = statements.get("greeting", "Dear {name},").format(name=name)
@@ -259,7 +319,7 @@ def main():
         ).format(name=name)
 
         big5_paras, cbarq_paras = build_paragraphs(name, t_row, cbarq_row, statements, threshold)
-        text_body = render_text(subject, greeting, big5_paras, cbarq_paras, closing)
+        text_body = render_text(subject, greeting, big5_paras, cbarq_paras, closing, rtl=rtl)
 
         (out_dir / f"{respondent_id}.html").write_text(
             render_html(
@@ -269,12 +329,14 @@ def main():
                 closing,
                 f"charts/{radar_path.name}" if radar_path else None,
                 f"charts/{bar_path.name}" if bar_path else None,
+                rtl=rtl,
             ),
             encoding="utf-8",
         )
 
         msg = build_eml(
-            subject, text_body, greeting, big5_paras, cbarq_paras, closing, radar_path, bar_path
+            subject, text_body, greeting, big5_paras, cbarq_paras, closing, radar_path, bar_path,
+            rtl=rtl,
         )
         (out_dir / f"{respondent_id}.eml").write_bytes(bytes(msg))
 
@@ -301,6 +363,9 @@ def main():
     summary.to_excel(args.summary, index=False)
 
     print(f"Wrote {len(df)} emails (.html + .eml) and charts to {out_dir}/")
+    print(f"Text direction: {'rtl' if rtl else 'ltr'}"
+          + (" (auto-detected)" if args.direction == "auto" else ""))
+    print(f"Chart labels: {args.labels if labels_cfg else 'English defaults (no labels file)'}")
     print(f"Summary workbook: {args.summary}")
     print(f"\nC-BARQ threshold: {threshold:g}")
     print(f"Flagged traits per respondent: {summary['n_flagged_cbarq'].describe()[['mean','min','max']].to_dict()}")
