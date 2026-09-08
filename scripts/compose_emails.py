@@ -58,6 +58,26 @@ T_SCORE_BANDS = [
 
 DEFAULT_CBARQ_THRESHOLD = 2.5
 
+# Markdown-style link in any statement: [متن لینک](https://...)
+# Rendered as a real hyperlink in the HTML part and as "text: url" in the
+# plain-text part, where there is no markup to carry it.
+MD_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+LINK_STYLE = "color:#2a78d6;text-decoration:underline"
+
+
+def linkify_html(escaped: str) -> str:
+    """Turn [text](url) into an <a>. Runs AFTER html.escape, which leaves the
+    brackets alone and correctly encodes any & inside the URL."""
+    return MD_LINK.sub(
+        lambda m: f'<a href="{m.group(2)}" style="{LINK_STYLE}">{m.group(1)}</a>', escaped
+    )
+
+
+def linkify_text(raw: str) -> str:
+    """Plain-text fallback: keep the label and spell the URL out beside it.
+    Parenthesised so it still reads as a sentence mid-paragraph."""
+    return MD_LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})", raw)
+
 
 def get_band(t_score: float):
     """Band for a T-score, decided on the value rounded to the nearest integer."""
@@ -95,7 +115,7 @@ def sanitize_filename(text: str) -> str:
     return re.sub(r"[^\w\-]+", "_", str(text).strip()) or "respondent"
 
 
-def build_paragraphs(name, t_row, cbarq_row, statements, default_threshold):
+def build_paragraphs(name, t_row, cbarq_row, statements, default_threshold, url=""):
     """Returns (big_five_paragraphs, cbarq_paragraphs)."""
     big5_paras = []
     for domain, t_score in t_row.items():
@@ -104,17 +124,17 @@ def build_paragraphs(name, t_row, cbarq_row, statements, default_threshold):
             continue
         text = statements.get("big_five", {}).get(domain, {}).get(band, "")
         if text:
-            big5_paras.append(text.format(name=name))
+            big5_paras.append(text.format(name=name, url=url))
 
     cbarq_paras = []
     flagged = flagged_cbarq_traits(cbarq_row, statements, default_threshold)
     if flagged:
         intro = statements.get("cbarq_intro", "")
         if intro:
-            cbarq_paras.append(intro.format(name=name))
+            cbarq_paras.append(intro.format(name=name, url=url))
         for _trait, _score, text in flagged:
             if text:
-                cbarq_paras.append(text.format(name=name))
+                cbarq_paras.append(text.format(name=name, url=url))
 
     return big5_paras, cbarq_paras
 
@@ -124,6 +144,7 @@ def render_text(subject, greeting, big5_paras, cbarq_paras, closing, rtl=False):
     parts += big5_paras
     parts += cbarq_paras
     parts += ["", closing]
+    parts = [linkify_text(p) for p in parts]
     if rtl:
         # Prefix each non-empty paragraph so clients lay it out right-to-left.
         parts = [RLM + p if p else p for p in parts]
@@ -136,7 +157,8 @@ def render_html(greeting, big5_paras, cbarq_paras, closing, radar_src, bar_src, 
 
     def paras(items):
         return "\n".join(
-            f'<p style="margin:0 0 14px;text-align:{align}">{html.escape(p)}</p>' for p in items
+            f'<p style="margin:0 0 14px;text-align:{align}">{linkify_html(html.escape(p))}</p>'
+            for p in items
         )
 
     radar_img = (
@@ -168,12 +190,12 @@ def render_html(greeting, big5_paras, cbarq_paras, closing, radar_src, bar_src, 
   font-size:15px;line-height:{line_height};color:#0b0b0b;direction:{direction}">
 <div dir="{direction}" style="max-width:680px;margin:0 auto;direction:{direction};
   text-align:{align}">
-<p style="margin:0 0 18px;text-align:{align}">{html.escape(greeting)}</p>
+<p style="margin:0 0 18px;text-align:{align}">{linkify_html(html.escape(greeting))}</p>
 <div style="text-align:center">{radar_img}</div>
 {paras(big5_paras)}
 <div style="text-align:center">{bar_img}</div>
 {paras(cbarq_paras)}
-<p style="margin:22px 0 0;color:#52514e;text-align:{align}">{html.escape(closing)}</p>
+<p style="margin:22px 0 0;color:#52514e;text-align:{align}">{linkify_html(html.escape(closing))}</p>
 </div>
 </body></html>"""
 
@@ -231,6 +253,12 @@ def main():
         "contain Persian/Arabic text",
     )
     parser.add_argument(
+        "--url",
+        default=None,
+        help="Public questionnaire link, available to any statement as {url}; "
+        "overrides questionnaire_url in the statements file",
+    )
+    parser.add_argument(
         "--cbarq-threshold",
         type=float,
         default=None,
@@ -276,6 +304,17 @@ def main():
     if threshold is None:
         threshold = float(statements.get("cbarq_threshold", DEFAULT_CBARQ_THRESHOLD))
 
+    # Shareable link to the live questionnaire, available to any statement as {url}.
+    questionnaire_url = args.url or statements.get("questionnaire_url", "") or ""
+    if "{url}" in yaml.dump(statements, allow_unicode=True) and not questionnaire_url.startswith(
+        ("http://", "https://")
+    ):
+        print(
+            "WARNING: a statement uses {url}, but questionnaire_url is not a real link "
+            f"(currently {questionnaire_url!r}). Set it in config/statements.yaml or pass "
+            "--url, otherwise the emails go out with a broken share link."
+        )
+
     big5_raw = big_five_scores(df)
     big5_t = t_scores(big5_raw, norms)
     cbarq = cbarq_scores(df)
@@ -312,13 +351,19 @@ def main():
                 labels=cbarq_labels, text=chart_text, persian_digits=persian_digits,
             )
 
-        subject = statements.get("subject", "Your Personality Report").format(name=name)
-        greeting = statements.get("greeting", "Dear {name},").format(name=name)
+        subject = statements.get("subject", "Your Personality Report").format(
+            name=name, url=questionnaire_url
+        )
+        greeting = statements.get("greeting", "Dear {name},").format(
+            name=name, url=questionnaire_url
+        )
         closing = statements.get(
             "closing", "Thank you for participating in our study."
-        ).format(name=name)
+        ).format(name=name, url=questionnaire_url)
 
-        big5_paras, cbarq_paras = build_paragraphs(name, t_row, cbarq_row, statements, threshold)
+        big5_paras, cbarq_paras = build_paragraphs(
+            name, t_row, cbarq_row, statements, threshold, url=questionnaire_url
+        )
         text_body = render_text(subject, greeting, big5_paras, cbarq_paras, closing, rtl=rtl)
 
         (out_dir / f"{respondent_id}.html").write_text(

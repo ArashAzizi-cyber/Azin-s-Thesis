@@ -151,6 +151,19 @@ what the emails say; the scripts never invent text.
   any statement and is replaced with the owner's name (falls back to
   "Dog Owner" when the name field is blank).
 
+  LINKS. Any statement may contain a markdown-style link:
+
+      [لینک پرسشنامه]({url})       or   [text](https://example.com)
+
+  It becomes a real hyperlink in the HTML part of the email and reads as
+  "text (https://...)" in the plain-text part. {url} is filled from the
+  questionnaire_url key at the top of config/statements.yaml, or from --url on
+  the command line, so the share link lives in exactly one place. Paste the
+  PUBLIC questionnaire link there -- never a per-respondent review link from
+  the data export, which would expose that person's own answers. The script
+  warns before writing if {url} is used and questionnaire_url is not a real
+  link.
+
 Choosing the C-BARQ threshold matters -- it decides how much each owner reads.
 Across the 56 respondents in the current data set:
 
@@ -169,6 +182,7 @@ STEP 3 - COMPILE THE EMAILS
 Options:
   --statements PATH        Statement bank (default config/statements.yaml)
   --labels PATH            Chart display labels (default config/labels.yaml)
+  --url URL                Public questionnaire link, usable as {url} in statements
   --direction auto|rtl|ltr Email text direction (default auto)
   --norms PATH             YAML of published norms, {Domain: {mean: m, sd: s}};
                            without it, T-scores are standardized to this sample

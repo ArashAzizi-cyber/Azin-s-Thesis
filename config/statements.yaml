@@ -17,9 +17,15 @@
 # norms file is passed with --norms -- so "high" means high relative to the
 # other people in this study, not relative to the general population.
 
+# Public link to the live questionnaire. Paste the SHAREABLE porsline link here
+# (the one you give to new participants -- NOT a per-respondent review link,
+# which would expose that person's own answers).
+# Any statement can then place it with the [متن لینک]({url}) syntax.
+questionnaire_url: "PASTE_THE_PUBLIC_QUESTIONNAIRE_LINK_HERE"
+
 greeting: "شرکت کننده عزیز، گزارش های زیر به ترتیب برای شخصیت شما (NEO_FFI) و رفتار سگتان (short C-BARQ) است. در پایین نمودار دوم، توضیحات و توصیه هایی برای الگوهای رفتاری با نمره بالای 2.5 (رنگ قرمز) نوشته شده است. نمرات پایین تر از آستانه (رنگ آبی) به عنوان مشکل رفتاری جدی تلقی نشده و توضیحاتی برایش نوشته نشده است. همچنین توجه کنید نمرات تست شخصیت شما بر اساس کاربرانی که تاکنون این پرسشنامه را پر کرده اند محاسبه شده است."
 closing: "از اینکه در پژوهش من شرکت کردید، ممنونم. اگر سوالی درباره نتایج دارید میتوانید در جواب به این پیام بپرسید.
-اگر این گزارش برایتان مفید بود، لطفا لینک پرسشنامه را برای دوستانتان که سرپرست سگ هستند، بفرستید.
+اگر این گزارش برایتان مفید بود، لطفا [لینک پرسشنامه]({url}) را برای دوستانتان که سرپرست سگ هستند، بفرستید.
 باتشکر
 آذین عزیزی"
 subject: "گزارش تست شخصیت شما و رفتار سگتان"
