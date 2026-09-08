@@ -56,7 +56,7 @@ T_SCORE_BANDS = [
     (float("inf"), "very_high"),
 ]
 
-DEFAULT_CBARQ_THRESHOLD = 2.0
+DEFAULT_CBARQ_THRESHOLD = 2.5
 
 
 def get_band(t_score: float):
