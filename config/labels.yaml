@@ -12,14 +12,14 @@
 persian_digits: true
 
 big_five:
-  Neuroticism: "روان‌رنجورخویی"
+  Neuroticism: "واکنش پذیری هیجانی"
   Extraversion: "برون‌گرایی"
   Openness: "گشودگی به تجربه"
   Agreeableness: "توافق‌پذیری"
   Conscientiousness: "وظیفه‌شناسی"
 
 cbarq:
-  Excitability: "تحریک‌پذیری"
+  Excitability: "هیجان پذیری"
   Stranger-directed aggression: "پرخاشگری نسبت به غریبه"
   Owner-directed aggression: "پرخاشگری نسبت به صاحب"
   Dog-directed aggression: "پرخاشگری نسبت به سگ غریبه"
