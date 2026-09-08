@@ -21,15 +21,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-try:
-    import arabic_reshaper
-    from bidi.algorithm import get_display
+# Persian/Arabic text is passed to matplotlib as-is. Matplotlib performs its own
+# cursive shaping and bidirectional reordering (verified on 3.8, 3.10 and 3.11
+# against the browser's rendering), so pre-processing the text with
+# arabic_reshaper/python-bidi would apply those steps twice and come out
+# reversed. All this module needs is a font with Arabic-script glyphs.
 
-    _CAN_RESHAPE = True
-except ImportError:  # charts still render, Persian just won't join up
-    _CAN_RESHAPE = False
-
-# Arabic, Persian, and the presentation-form blocks reshaping produces.
+# Arabic, Persian, and the presentation-form blocks.
 _RTL_RE = re.compile(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]")
 
 # First font on the system that carries Arabic-script glyphs; DejaVu Sans is the
@@ -54,15 +52,6 @@ plt.rcParams["axes.unicode_minus"] = False
 
 def has_rtl(text) -> bool:
     return bool(_RTL_RE.search(str(text)))
-
-
-def shape(text) -> str:
-    """Join and bidi-order Persian/Arabic text so matplotlib draws it correctly.
-    Latin text is returned untouched."""
-    text = str(text)
-    if _CAN_RESHAPE and has_rtl(text):
-        return get_display(arabic_reshaper.reshape(text))
-    return text
 
 
 def fmt_number(value: str, persian_digits: bool) -> str:
@@ -103,7 +92,7 @@ def make_radar_chart(t_scores: dict, path: str, labels: dict = None, text: dict 
     text = {**DEFAULT_CHART_TEXT, **(text or {})}
 
     domains = list(t_scores.keys())
-    axis_labels = [shape(labels.get(d, d)) for d in domains]
+    axis_labels = [labels.get(d, d) for d in domains]
     values = [t_scores[k] for k in domains]
     n = len(domains)
 
@@ -171,12 +160,12 @@ def make_radar_chart(t_scores: dict, path: str, labels: dict = None, text: dict 
     ax.grid(color=GRIDLINE, linewidth=1)
     ax.spines["polar"].set_color(GRIDLINE)
 
-    ax.set_title(shape(text["radar_title"]), fontsize=13, color=INK_PRIMARY, pad=28,
+    ax.set_title(text["radar_title"], fontsize=13, color=INK_PRIMARY, pad=28,
                  fontweight="bold")
     fig.text(
         0.5,
         0.035,
-        shape(text["radar_note"]),
+        text["radar_note"],
         ha="center",
         fontsize=9,
         color=INK_MUTED,
@@ -205,12 +194,11 @@ def make_cbarq_bar_chart(
     dropped = len(scores) - len(pairs)
     pairs.sort(key=lambda kv: kv[1])  # ascending -> largest at top in barh
 
-    display = [labels.get(p[0], p[0]) for p in pairs]
+    tick_labels = [labels.get(p[0], p[0]) for p in pairs]
     # With Persian labels the whole chart is mirrored: bars grow right-to-left
     # from the right edge and the trait names sit on the right, so it reads in
     # the same direction as the text.
-    rtl = any(has_rtl(d) for d in display) or has_rtl(text["cbarq_title"])
-    tick_labels = [shape(d) for d in display]
+    rtl = any(has_rtl(t) for t in tick_labels) or has_rtl(text["cbarq_title"])
     values = [p[1] for p in pairs]
     flagged = [v >= threshold for v in values]
     colors = [STATUS_CRITICAL if f else SERIES for f in flagged]
@@ -227,7 +215,7 @@ def make_cbarq_bar_chart(
 
     ax.axvline(threshold, color=INK_MUTED, linewidth=1.5, linestyle=(0, (4, 3)), zorder=4)
     ax.annotate(
-        shape(text["threshold_label"].format(value=thr_str)),
+        text["threshold_label"].format(value=thr_str),
         xy=(threshold, len(pairs) - 0.3),
         xytext=(5 * nudge, 0),
         textcoords="offset points",
@@ -265,7 +253,7 @@ def make_cbarq_bar_chart(
     ax.set_xticklabels([fmt_number(str(t), persian_digits) for t in xticks])
     ax.tick_params(axis="x", colors=INK_MUTED, labelsize=9)
     ax.tick_params(axis="y", length=0)
-    ax.set_xlabel(shape(text["cbarq_xlabel"]), fontsize=9, color=INK_MUTED)
+    ax.set_xlabel(text["cbarq_xlabel"], fontsize=9, color=INK_MUTED)
 
     ax.xaxis.grid(True, color=GRIDLINE, linewidth=1, zorder=0)
     ax.set_axisbelow(True)
@@ -277,9 +265,9 @@ def make_cbarq_bar_chart(
     ax.legend(
         handles=[
             Line2D([0], [0], marker="s", linestyle="", markersize=9, color=STATUS_CRITICAL,
-                   label=shape(text["legend_above"].format(value=thr_str))),
+                   label=text["legend_above"].format(value=thr_str)),
             Line2D([0], [0], marker="s", linestyle="", markersize=9, color=SERIES,
-                   label=shape(text["legend_below"])),
+                   label=text["legend_below"]),
         ],
         loc="lower left" if rtl else "lower right",
         frameon=False,
@@ -287,13 +275,13 @@ def make_cbarq_bar_chart(
         labelcolor=INK_SECONDARY,
     )
 
-    ax.set_title(shape(text["cbarq_title"]), fontsize=13, color=INK_PRIMARY, pad=14,
+    ax.set_title(text["cbarq_title"], fontsize=13, color=INK_PRIMARY, pad=14,
                  fontweight="bold", loc="right" if rtl else "left")
     if dropped:
         fig.text(
             0.99 if rtl else 0.01,
             0.01,
-            shape(text["omitted_note"].format(n=fmt_number(str(dropped), persian_digits))),
+            text["omitted_note"].format(n=fmt_number(str(dropped), persian_digits)),
             fontsize=8,
             color=INK_MUTED,
             ha="right" if rtl else "left",

@@ -1,7 +1,5 @@
 pandas
 openpyxl
 pyyaml
-matplotlib
+matplotlib>=3.8
 scipy
-arabic-reshaper
-python-bidi

@@ -231,12 +231,16 @@ NOTES AND LIMITATIONS
       the left must keep their English names, since the scripts compute against
       them. Delete or rename the file to fall back to English labels.
 
-    * Persian chart text is reshaped (arabic_reshaper) and bidi-ordered
-      (python-bidi) before drawing, because matplotlib does not shape cursive
-      scripts itself. Glyphs come from Noto Sans Arabic with DejaVu Sans behind
-      it for Latin and symbols. Install the font with:
+    * Persian chart text is passed to matplotlib as-is. Matplotlib does its own
+      cursive shaping and bidirectional reordering (verified against the
+      browser's rendering on matplotlib 3.8, 3.10 and 3.11), so the text must
+      NOT be pre-processed with arabic_reshaper / python-bidi -- doing so
+      applies those steps twice and the labels come out reversed and scrambled.
+      All that is required is a font with Arabic-script glyphs:
           apt-get install -y fonts-noto-core
-      Without an Arabic-capable font, Persian labels render as blank boxes.
+      Glyphs come from Noto Sans Arabic with DejaVu Sans behind it for Latin
+      and symbols. Without an Arabic-capable font, Persian labels render as
+      blank boxes.
 
     * When the labels are Persian the C-BARQ bar chart mirrors itself: bars grow
       right to left from the right edge, trait names sit on the right, and the
