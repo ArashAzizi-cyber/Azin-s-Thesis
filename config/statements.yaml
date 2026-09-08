@@ -75,7 +75,7 @@ big_five:
 cbarq_threshold: 2.5
 
 # Optional lead-in paragraph, included only when at least one trait is flagged.
-cbarq_intro: "Turning to your dog: the chart above shows how your dog scored across the fourteen behavior areas we measured. The following areas stood out as relatively prominent in your answers."
+cbarq_intro: "نمودار الگو‌های رفتاری سگ: نمودار بالا، نمره به‌دست آمده سگ شما در 14 مقیاسی که بررسی شده است را نشان می‌دهد. در ادامه برای نمرات بالاتر از 2.5 توضیحات ارائه شده است."
 
 cbarq:
   Excitability: " هیجان‌پذیری:
